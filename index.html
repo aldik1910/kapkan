@@ -605,10 +605,23 @@ if(!LV[level])level='base';
 function load(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(stats))}catch(e){}}
 
+/* Ищет фрагмент ловушки в тексте. ИИ иногда меняет кавычки, тире, пробелы или регистр,
+   поэтому после точного поиска пробуем нестрогий. Возвращает [начало, конец] или null. */
+function findFrag(text,f){
+  f=String(f||'').trim();if(f.length<3)return null;
+  let i=text.indexOf(f);if(i>=0)return [i,i+f.length];
+  const g=f.replace(/^[\s.,;:!?…"«»“”'()\-–—]+|[\s.,;:!?…"«»“”'()\-–—]+$/g,'');
+  if(g.length<3)return null;
+  i=text.indexOf(g);if(i>=0)return [i,i+g.length];
+  const esc=g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+    .replace(/["«»“”„]/g,'["«»“”„]').replace(/[-–—]/g,'[-–—]').replace(/\s+/g,'\\s+').replace(/[её]/gi,'[её]');
+  try{const m=new RegExp(esc,'i').exec(text);if(m)return [m.index,m.index+m[0].length]}catch(e){}
+  return null;
+}
 function prep(r){
   const used=[];
-  r.traps=r.traps.map(t=>Object.assign({},t,{s:r.text.indexOf(t.f),found:false,tries:0,zoned:false,aided:false}))
-    .filter(t=>t.f.length>2&&t.s>=0).map(t=>Object.assign(t,{e:t.s+t.f.length}))
+  r.traps=r.traps.map(t=>{const m=findFrag(r.text,t.f);return Object.assign({},t,{s:m?m[0]:-1,e:m?m[1]:-1,found:false,tries:0,zoned:false,aided:false})})
+    .filter(t=>t.s>=0).map(t=>Object.assign(t,{f:r.text.slice(t.s,t.e)}))
     .sort((a,b)=>a.s-b.s).filter(t=>{if(used.some(u=>t.s<u.e&&u.s<t.e))return false;used.push(t);return true});
   r.terms=Array.isArray(r.terms)?r.terms:[];
   return r;
@@ -1118,10 +1131,17 @@ function gemini(key,model){
     if(r.status===400||r.status===401||r.status===403)throw {code:'bad_key'};
     if(!r.ok)throw {code:'error'};
     const d=await r.json();
-    const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?/i,'').replace(/```\s*$/,'').trim();
-    return JSON.parse(t);
+    return parseGeminiJSON(d);
   };
   return {json:call,name:'Gemini'};
+}
+/* Достаёт JSON из ответа Gemini: убирает обёртку ```json и лишний текст вокруг объекта. */
+function parseGeminiJSON(d){
+  const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').replace(/```(json)?/gi,'').trim();
+  try{return JSON.parse(t)}catch(e){}
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));
+  throw new Error('bad_json');
 }
 /* Gemini через Cloudflare Worker: ключ хранится там как секрет GEMINI_KEY, в коде его нет. */
 function geminiProxy(model){
@@ -1130,8 +1150,7 @@ function geminiProxy(model){
     if(r.status===429)throw {code:'rate_limited'};
     if(!r.ok)throw {code:'error'};
     const d=await r.json();
-    const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?/i,'').replace(/```\s*$/,'').trim();
-    return JSON.parse(t);
+    return parseGeminiJSON(d);
   };
   return {json:call,name:'Gemini',proxy:true,model};
 }
@@ -1160,14 +1179,22 @@ async function generate(ev){
   try{webContext=await tavilySearch(subj+' '+topic+' '+grade+' Казахстан школьная программа')}catch(e){}
   $('g-note').textContent=webContext?'Нашёл материалы. Генерирую раунд с учётом актуальных данных…':'Генерирую раунд…';
   try{
-    let o=null,r=null;
-    for(let i=0;i<2&&!r;i++){
-      o=await ai.json(genPrompt(subj,grade,topic,level,lang,goal,webContext),{modelTier:'default'});
-      $('g-note').textContent='Контролёр проверяет, что кроме ловушек ошибок нет…';
-      const c=await ai.json(controlPrompt(o),{modelTier:'default'});
-      if(c&&c.ok===false&&i===0){$('g-note').textContent='Контролёр нашёл лишнюю ошибку. Генерирую заново…';continue}
-      r=fromAI(o,subj,grade,topic,level,lang,goal);
+    let o=null,r=null,last=null;
+    for(let i=0;i<3&&!r;i++){
+      try{
+        if(i)$('g-note').textContent='Ещё одна попытка ('+(i+1)+' из 3)…';
+        o=await ai.json(genPrompt(subj,grade,topic,level,lang,goal,webContext),{modelTier:'default'});
+        const cand=fromAI(o,subj,grade,topic,level,lang,goal);
+        $('g-note').textContent='Контролёр проверяет, что кроме ловушек ошибок нет…';
+        let c=null;try{c=await ai.json(controlPrompt(o),{modelTier:'default'})}catch(e){console.warn('Капкан: контролёр не ответил',e)}
+        if(c&&c.ok===false&&i<2){$('g-note').textContent='Контролёр нашёл лишнюю ошибку. Генерирую заново…';continue}
+        r=cand;
+      }catch(e){
+        last=e;console.warn('Капкан: попытка генерации не удалась',e);
+        if(e&&(e.code==='rate_limited'||e.code==='bad_key'||e.code==='not_granted'))throw e;
+      }
     }
+    if(!r)throw last||new Error('no_round');
     start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'.';
     $('txt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){$('g-note').textContent='Не получилось создать раунд. Попробуй ещё раз или другую тему.';if(e&&e.code)aiError(e)}
