@@ -22,17 +22,20 @@ async function listModels(key) {
   if (!r.ok) throw new Error('models ' + r.status);
   const d = await r.json();
   const ok = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
-  const flash = ok.filter(n => /flash/.test(n) && !/image|tts|live|audio|embed|thinking/.test(n));
-  const ver = n => parseFloat((n.match(/(\d+(\.\d+)?)/) || [0, 0])[1]);
-  const score = n => (/preview|exp/.test(n) ? 2 : 0) + (/lite/.test(n) ? 1 : 0);
-  cachedModel = flash.sort((a, b) => score(a) - score(b) || ver(b) - ver(a));
+  // Как в «Скептик места»: сначала бесплатные быстрые модели (Flash-Lite: 500 запросов в день).
+  const FREE = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+  const free = FREE.filter(m => ok.includes(m));
+  const bad = /(image|tts|audio|live|embed|vision|thinking|learnlm|gemma|aqa|robotics|computer-use|native|transcribe|banana|omni)/i;
+  const ver = n => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [0, 0])[1]);
+  const rest = ok.filter(n => /^gemini-/.test(n) && /flash/.test(n) && !bad.test(n) && !free.includes(n) && !/preview|exp/.test(n)).sort((a, b) => ver(b) - ver(a));
+  cachedModel = [...free, ...rest];
   if (!cachedModel.length) cachedModel = ok.slice(0, 3);
   return cachedModel;
 }
 
 async function callGemini(key, model, prompt) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 45000);
+  const timer = setTimeout(() => ctrl.abort(), 40000);
   try {
     const r = await fetch(GURL + 'models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST',
@@ -40,7 +43,7 @@ async function callGemini(key, model, prompt) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 8192 },
       }),
     });
     const text = await r.text();
