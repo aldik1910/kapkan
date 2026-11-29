@@ -7,6 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<!-- Готовые библиотеки. Без интернета сайт работает и без них: графики, тур и эффекты просто не появятся. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridjs@6.2.0/dist/theme/mermaid.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/notyf@3.10.0/notyf.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gridjs@6.2.0/dist/gridjs.umd.js"></script>
 <style>
 /* VOICE everyday learning game: clear, a little playful
    IDEA a school exercise notebook checked with a red pen, where the student holds the pen
@@ -21,6 +32,7 @@
 --red:light-dark(#cf2e2a,#ff6c64);--hl:light-dark(#ffe24a,#6e5d00);--miss:light-dark(#1f2fa0,#93a5ff);--soft:light-dark(#f3f5fb,#121630)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
@@ -163,6 +175,63 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1
 .x-out{margin:8px 0 0;font-size:15px}
 @media(max-width:900px){.fb,.more{grid-template-columns:1fr}}
 @media(max-width:720px){.gen{grid-template-columns:1fr 1fr}.gen .wide{grid-column:1/-1}}
+.hdr-r{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.sm{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:720px){.hdr-r{align-items:flex-start}.tools{justify-content:flex-start}}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cbox{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cbox h3{font-size:15px;margin-bottom:8px}
+.cwrap{position:relative;height:230px}
+@media(max-width:600px){.charts{grid-template-columns:1fr}}
+.teach{background:var(--soft);border-top:1px solid var(--line)}
+.teach h2{font-size:clamp(24px,3vw,34px)}
+.t-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.t-head p{color:var(--muted);max-width:72ch;margin:8px 0 0}
+.t-in{display:grid;gap:10px;margin-top:18px}
+.t-in label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-family:Unbounded,sans-serif;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+.t-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.grp{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--miss);border-radius:14px;padding:14px}
+.grp.base{border-top-color:var(--hl)}.grp.hard{border-top-color:var(--red)}
+.grp h3{font-size:16px}.grp p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.grp ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+#t-grid{margin-top:14px}
+.empty{margin:16px 0 0;color:var(--muted)}
+.ttab{width:100%;border-collapse:collapse;background:var(--paper);font-size:14px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.t-charts,.groups{grid-template-columns:1fr}}
+.code-out{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;min-height:60px;margin-top:8px}
+.more input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-height:44px;width:100%}
+#t-grid .gridjs-container{color:var(--ink);padding:0}
+#t-grid .gridjs-wrapper{border-color:var(--line);box-shadow:none}
+#t-grid th.gridjs-th{background:var(--soft);color:var(--ink);border-color:var(--line)}
+#t-grid td.gridjs-td{background:var(--paper);color:var(--ink);border-color:var(--line)}
+#t-grid .gridjs-footer{background:var(--paper);border-color:var(--line);color:var(--muted);box-shadow:none}
+#t-grid input.gridjs-search-input{background:var(--paper);color:var(--ink);border-color:var(--line);min-height:44px}
+#t-grid button{min-height:34px;border-radius:0;padding:5px 12px;border-width:1px}
+#t-grid th.gridjs-th,#t-grid td.gridjs-td{padding:8px 10px;white-space:nowrap}
+#t-grid .gridjs-th-content{overflow:visible;text-overflow:clip;white-space:nowrap}
+#t-grid .gridjs-wrapper{overflow-x:auto}
+#t-grid table.gridjs-table{table-layout:auto;width:100%}
+#t-grid .gridjs-pagination .gridjs-pages button{background:var(--paper);color:var(--ink);border-color:var(--line)}
+#t-grid .gridjs-pagination .gridjs-pages button.gridjs-currentPage{background:var(--soft);font-weight:700}
+.driver-popover{font-family:"Golos Text",system-ui,sans-serif;border-radius:14px;max-width:400px;min-width:340px}
+.driver-popover-title{font-family:Unbounded,"Golos Text",sans-serif;font-size:17px}
+.driver-popover-description{font-size:15px;line-height:1.5}
+.driver-popover button{min-height:34px;padding:4px 12px;border:1px solid #c9cde0;border-radius:8px;text-shadow:none;font-size:14px;white-space:nowrap}
+.driver-popover-progress-text{white-space:nowrap;flex:none;overflow:visible;margin-right:8px}
+.driver-popover-footer{gap:8px}
+.driver-popover-navigation-btns{flex-wrap:nowrap;gap:6px}
+.driver-popover .driver-popover-next-btn{background:#cf2e2a;border-color:#cf2e2a;color:#fff}
+.driver-popover button.driver-popover-close-btn{border:0;min-height:0;padding:0}
+.notyf button{min-height:0;padding:0;border:0}
+.notyf__message{font-family:"Golos Text",system-ui,sans-serif}
+.katex{font-size:1.05em}
 </style>
 </head>
 <body>
@@ -175,7 +244,14 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1
         <p class="lead">ИИ объясняет тему и прячет в объяснении ошибки. Найди каждую и объясни своими словами, почему это ошибка.</p>
       </div>
     </div>
-    <div class="mode" id="mode">Демо-режим: готовые раунды</div>
+    <div class="hdr-r">
+      <div class="mode" id="mode">Демо-режим: готовые раунды</div>
+      <div class="tools">
+        <button class="ghost light sm" id="b-tour" type="button">Тур для жюри</button>
+        <button class="ghost light sm" id="b-teach" type="button">Панель учителя</button>
+        <button class="ghost light sm" id="b-theme" type="button">Тёмная тема</button>
+      </div>
+    </div>
   </div>
   <div class="wrap setup">
     <div>
@@ -261,6 +337,9 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1
           <span class="tag">Для журнала учителя</span>
           <pre id="rep"></pre>
           <div class="acts"><button class="ghost" id="b-copy" type="button">Скопировать отчёт</button></div>
+          <label for="st-name">Имя для учителя<input id="st-name" autocomplete="off" placeholder="Например: Айгерим С."></label>
+          <div class="acts"><button class="primary" id="b-code" type="button">Код для учителя</button></div>
+          <textarea class="code-out" id="st-code" readonly hidden aria-label="Код результата для учителя"></textarea>
         </div>
       </div>
       <div class="acts" style="margin-top:18px">
@@ -271,16 +350,53 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1
     </div>
   </section>
 
-  <section class="band">
+  <section class="band" id="map-sec">
     <div class="wrap map">
       <div>
-        <h2>Карта слепых зон</h2>
-        <p>Какие типы ловушек ты замечаешь, а какие пропускаешь. Новые ИИ-раунды чаще прячут ловушки того типа, который у тебя слабее.</p>
+        <h2>Прогресс и слепые зоны</h2>
+        <p>Как меняется твой балл и какие типы ловушек ты замечаешь, а какие пропускаешь. Новые ИИ-раунды чаще прячут ловушки того типа, который у тебя слабее.</p>
         <p id="map-note" style="font-size:14px"></p>
       </div>
       <div>
+        <div class="charts" id="charts" hidden>
+          <div class="cbox"><h3>Балл по раундам</h3><div class="cwrap"><canvas id="ch-prog" aria-label="График баллов по раундам" role="img"></canvas></div></div>
+          <div class="cbox"><h3>Слепые зоны, % найденных</h3><div class="cwrap"><canvas id="ch-zones" aria-label="Диаграмма слепых зон" role="img"></canvas></div></div>
+        </div>
         <div class="rows" id="rows"></div>
         <p class="weakline" id="weak"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band teach" id="teacher">
+    <div class="wrap">
+      <div class="t-head">
+        <div>
+          <h2>Панель учителя</h2>
+          <p>Ученик в конце раунда нажимает «Код для учителя» и отправляет код, например в WhatsApp. Учитель вставляет коды сюда и видит картину по классу. Данные хранятся только в этом браузере.</p>
+        </div>
+        <span class="tag" id="t-demo" hidden>Демо-данные</span>
+      </div>
+      <div class="t-in">
+        <label for="t-codes">Коды учеников<textarea id="t-codes" rows="3" placeholder="KQ1.… по одному на строку"></textarea></label>
+        <div class="acts">
+          <button class="primary" id="t-add" type="button">Добавить коды</button>
+          <button class="ghost" id="t-mine" type="button">Добавить мой последний результат</button>
+          <button class="ghost" id="t-demo-b" type="button">Загрузить демо-класс</button>
+          <button class="ghost" id="t-csv" type="button">Скачать CSV</button>
+          <button class="link" id="t-clear" type="button">Очистить</button>
+        </div>
+      </div>
+      <div class="kpis" id="t-kpis"></div>
+      <p class="empty" id="t-empty">Пока нет результатов. Нажмите «Загрузить демо-класс», чтобы посмотреть пример.</p>
+      <div id="t-body" hidden>
+        <div class="t-charts" id="t-charts" hidden>
+          <div class="cbox"><h3>Распределение баллов</h3><div class="cwrap"><canvas id="t-ch-dist" role="img" aria-label="Распределение баллов класса"></canvas></div></div>
+          <div class="cbox"><h3>Слепые зоны класса, % найденных</h3><div class="cwrap"><canvas id="t-ch-zones" role="img" aria-label="Слепые зоны класса"></canvas></div></div>
+          <div class="cbox"><h3>Дескрипторы, % от максимума</h3><div class="cwrap"><canvas id="t-ch-desc" role="img" aria-label="Средний результат по дескрипторам"></canvas></div></div>
+        </div>
+        <div class="groups" id="t-groups"></div>
+        <div id="t-grid"></div>
       </div>
     </div>
   </section>
@@ -321,15 +437,15 @@ const D=[
  {k:'d3',max:3,name:'Применяет знание в новой ситуации',lvl:'Применение и навыки высокого порядка'}];
 const DEMO=[
 {id:'phys',subject:'Физика',grade:'7 класс',topic:'Масса и вес',level:'Средний',code:'',
-goal:'Различает понятия массы и веса тела и вычисляет вес по формуле P = m·g.',
-terms:['Масса — мера инертности тела','Вес — сила, с которой тело действует на опору или подвес','Формула веса покоящегося тела: P = m·g','Единица силы — ньютон (Н)'],
+goal:'Различает понятия массы и веса тела и вычисляет вес по формуле $P = m\\cdot g$.',
+terms:['Масса — мера инертности тела','Вес — сила, с которой тело действует на опору или подвес','Формула веса покоящегося тела: $P = m\\cdot g$','Единица силы — ньютон (Н)'],
 text:'Масса тела — это мера его инертности: она не зависит от того, где находится тело. Вес — это сила, с которой тело давит на опору или растягивает подвес. Поэтому вес, как и масса, измеряется в килограммах. Вес покоящегося тела находят по формуле P = m·g, где g ≈ 9,8 м/с². Например, вес книги массой 2 кг, лежащей на столе, примерно 19,6 Н. На Луне ускорение свободного падения примерно в 6 раз меньше, поэтому масса космонавта на Луне тоже уменьшается в 6 раз. В невесомости вес тела равен нулю, а масса остаётся прежней.',
 correct:'Масса тела — это мера его инертности: она не зависит от того, где находится тело. Вес — это сила, с которой тело давит на опору или растягивает подвес. Поэтому вес, в отличие от массы, измеряется в ньютонах. Вес покоящегося тела находят по формуле P = m·g, где g ≈ 9,8 м/с². Например, вес книги массой 2 кг, лежащей на столе, примерно 19,6 Н. На Луне ускорение свободного падения примерно в 6 раз меньше, поэтому вес космонавта на Луне уменьшается в 6 раз, а масса не меняется. В невесомости вес тела равен нулю, а масса остаётся прежней.',
 traps:[
 {f:'вес, как и масса, измеряется в килограммах',type:'swap',why:'Вес — это сила, а силу измеряют в ньютонах. В килограммах измеряется масса.',fix:'Вес измеряется в ньютонах (Н).',hint:'Если вес — это сила, в каких единицах измеряют силу?',aid:'Вес — это сила. Сравни, в чём измеряют силу и в чём массу. Можно начать так: «Вес измеряется не в килограммах, потому что…»',kw:['ньютон','сила','силы','силу',' н ']},
 {f:'масса космонавта на Луне тоже уменьшается в 6 раз',type:'logic',why:'Первое предложение говорит, что масса не зависит от места. На Луне меньше g, поэтому уменьшается вес, а масса остаётся той же.',fix:'На Луне уменьшается вес, масса не меняется.',hint:'Что в первом предложении сказано о том, зависит ли масса от места?',aid:'Вернись к первому предложению: зависит ли масса от того, где тело? В формуле P = m·g на Луне меняется g. Что тогда меняется — масса или вес?',kw:['масса не','не меня','не измен','вес уменьш','уменьшается вес','остаётся','остается','постоян','не зависит','та же','такой же']}],
-task:{q:'Космонавт массой 70 кг стоит на Луне, где g ≈ 1,6 м/с². Чему равен его вес и какой будет его масса? Ответь числами и коротко объясни.',ans:'Вес P = 70 · 1,6 = 112 Н. Масса остаётся 70 кг, потому что от места она не зависит.',aid:'P = m·g. Подставь m = 70 кг и g = 1,6 м/с². Масса от места не зависит.',nums:[112,70]},
-hard:{q:'На Земле груз весит 49 Н. Каким будет его вес на Луне, где g ≈ 1,6 м/с²? Объясни ход решения.',ans:'Сначала масса: m = 49 / 9,8 = 5 кг. Масса на Луне та же, поэтому P = 5 · 1,6 = 8 Н.',aid:'Вес на Земле зависит от g, а масса нет. Найди сначала массу из P = m·g, потом вес на Луне.',nums:[8]}},
+task:{q:'Космонавт массой 70 кг стоит на Луне, где g ≈ 1,6 м/с². Чему равен его вес и какой будет его масса? Ответь числами и коротко объясни.',ans:'Вес $P = 70 \\cdot 1{,}6 = 112$ Н. Масса остаётся 70 кг, потому что от места она не зависит.',aid:'P = m·g. Подставь m = 70 кг и g = 1,6 м/с². Масса от места не зависит.',nums:[112,70]},
+hard:{q:'На Земле груз весит 49 Н. Каким будет его вес на Луне, где g ≈ 1,6 м/с²? Объясни ход решения.',ans:'Сначала масса: $m = \\frac{49}{9{,}8} = 5$ кг. Масса на Луне та же, поэтому $P = 5 \\cdot 1{,}6 = 8$ Н.',aid:'Вес на Земле зависит от g, а масса нет. Найди сначала массу из P = m·g, потом вес на Луне.',nums:[8]}},
 {id:'bio',subject:'Биология',grade:'7 класс',topic:'Фотосинтез',level:'Лёгкий',code:'',
 goal:'Объясняет процесс фотосинтеза и отличает его от дыхания растений.',
 terms:['Хлорофилл улавливает энергию света','В уравнении слева исходные вещества, справа продукты','Дыхание идёт в каждой живой клетке'],
@@ -343,21 +459,44 @@ task:{q:'В закрытую банку с растением поставили
 hard:{q:'Почему в комнате, где много растений, ночью может быть немного больше углекислого газа, чем днём? Объясни через два процесса.',ans:'Ночью идёт только дыхание, и растения выделяют CO₂. Днём фотосинтез поглощает CO₂ сильнее, чем дыхание его выделяет.',aid:'Сравни, какие процессы идут днём и какие ночью, и что каждый делает с углекислым газом.',groups:[['дыхан','дыш'],['фотосинтез','свет']]}},
 {id:'math',subject:'Математика',grade:'6 класс',topic:'Проценты',level:'Средний',code:'',
 goal:'Находит процент от числа и процентное изменение величины, решает задачи на последовательное изменение в процентах.',
-terms:['1% — это 0,01 числа','Процент от числа: число · p / 100','Изменение в процентах: (новое − старое) / старое · 100'],
+terms:['1% — это $0{,}01$ числа','Процент от числа $a$: $a \\cdot \\frac{p}{100}$','Изменение в процентах: $\\frac{\\text{новое} - \\text{старое}}{\\text{старое}} \\cdot 100$'],
 text:'Процент — это одна сотая часть числа. Чтобы найти 15% от 240, нужно 240 умножить на 0,15: получится 36. Если цену товара в 1000 тенге сначала повысить на 10%, а потом понизить на 10%, она вернётся к 1000 тенге. Чтобы узнать, сколько процентов число 30 составляет от 120, делим 30 на 120 и умножаем на 100: получаем 25%. Если зарплата выросла с 200 000 до 250 000 тенге, значит, она выросла на 20%.',
 correct:'Процент — это одна сотая часть числа. Чтобы найти 15% от 240, нужно 240 умножить на 0,15: получится 36. Если цену товара в 1000 тенге сначала повысить на 10%, а потом понизить на 10%, она станет 990 тенге: сначала 1100, а потом 10% снимают уже от 1100. Чтобы узнать, сколько процентов число 30 составляет от 120, делим 30 на 120 и умножаем на 100: получаем 25%. Если зарплата выросла с 200 000 до 250 000 тенге, значит, она выросла на 25%.',
 traps:[
 {f:'она вернётся к 1000 тенге',type:'logic',why:'После повышения цена 1100. Понижают на 10% уже от 1100, это 110, поэтому получится 990, а не 1000.',fix:'Цена станет 990 тенге.',hint:'Посчитай по шагам: какой станет цена после повышения? И 10% от какой суммы снимают потом?',aid:'Шаг 1: 1000 + 10% = ? Шаг 2: 10% от нового числа = ? Шаг 3: вычти и сравни с 1000.',kw:['990','1100','от новой','не вернётся','не вернется','меньше 1000','от большей']},
 {f:'она выросла на 20%',type:'calc',why:'Рост 50 000, а 50 000 от 200 000 это четверть, то есть 25%.',fix:'Зарплата выросла на 25%.',hint:'На сколько тенге выросла зарплата? Какую часть это составляет от прежних 200 000?',aid:'Изменение = 250 000 − 200 000. Раздели его на старое значение и умножь на 100.',kw:['25','четверт']}],
 task:{q:'Цену 2000 тенге снизили на 20%, а потом повысили на 20%. Какой стала цена? Покажи вычисления.',ans:'20% от 2000 = 400, цена 1600. 20% от 1600 = 320, цена 1920 тенге.',aid:'20% от 2000 = 400, цена стала 1600. Теперь 20% считают уже от 1600.',nums:[1920]},
-hard:{q:'На сколько процентов нужно повысить цену после снижения на 20%, чтобы она вернулась к исходной? Объясни.',ans:'После снижения цена равна 0,8 от исходной. Чтобы вернуться, её умножают на 1 / 0,8 = 1,25, то есть повышают на 25%.',aid:'Пусть цена 100 тенге. Сколько она стала после снижения? На сколько процентов от нового числа нужно добавить, чтобы снова было 100?',nums:[25]}}];
+hard:{q:'На сколько процентов нужно повысить цену после снижения на 20%, чтобы она вернулась к исходной? Объясни.',ans:'После снижения цена равна 0,8 от исходной. Чтобы вернуться, её умножают на $\\frac{1}{0{,}8} = 1{,}25$, то есть повышают на 25%.',aid:'Пусть цена 100 тенге. Сколько она стала после снижения? На сколько процентов от нового числа нужно добавить, чтобы снова было 100?',nums:[25]}}];
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=x=>String(Math.round(x*10)/10).replace('.',',');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Формулы: $...$ рисует KaTeX, без него показываем читаемый текст. */
+function plain(s){return String(s).replace(/\$([^$]+)\$/g,(m,f)=>f.replace(/\{,\}/g,',').replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\cdot/g,'·').replace(/\\to/g,'→').replace(/\{,\}/g,',').replace(/_\{([^{}]*)\}/g,'$1').replace(/_(\w)/g,'$1').replace(/[{}\\]/g,''))}
+function tex(s){return String(s).split(/\$([^$]+)\$/).map((p,i)=>{if(!(i%2))return esc(p);
+  if(window.katex){try{return katex.renderToString(p,{throwOnError:false,strict:false})}catch(e){}}
+  return esc(plain('$'+p+'$'))}).join('')}
+/* Цвета из CSS-переменных (с учётом светлой и тёмной темы) для графиков. */
+function cv(n){const p=document.createElement('i');p.style.color='var('+n+')';p.style.display='none';document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+const al=(c,a)=>c.replace(/^rgb\(([^)]+)\)$/,'rgba($1, '+a+')');
+const charts={};
+function chart(id,cfg){
+  if(!window.Chart)return null;
+  try{if(charts[id])charts[id].destroy();
+    Chart.defaults.font.family='"Golos Text", system-ui, sans-serif';Chart.defaults.color=cv('--muted');Chart.defaults.borderColor=cv('--line');
+    charts[id]=new Chart($(id),cfg);return charts[id]}catch(e){return null}
+}
+let ny=null;
+function toast(m,ok){try{
+  if(!ny&&window.Notyf)ny=new Notyf({duration:2800,dismissible:true,position:{x:'right',y:'top'},types:[{type:'info',background:'#1f2fa0',icon:false},{type:'success',background:'#cf2e2a',icon:false}]});
+  if(ny)ny.open({type:ok?'success':'info',message:esc(m)})}catch(e){}}
+const CONF=['#cf2e2a','#ffe24a','#1f2fa0','#ffffff'];
+function boom(big){try{if(!window.confetti||calm())return;
+  confetti(big?{particleCount:170,spread:85,origin:{y:.55},colors:CONF}:{particleCount:45,spread:55,startVelocity:28,origin:{x:innerWidth>900?.78:.5,y:.35},colors:CONF})}catch(e){}}
 const LANGS={ru:'русский',kk:'казахский',en:'английский'};
-const SKEY='kakpan-stats-v1',LKEY='kakpan-level';
+const SKEY='kakpan-stats-v1',LKEY='kakpan-level',NKEY='kakpan-name',CKEY='kakpan-class-v1',MKEY='kakpan-last-code',TKEY='kakpan-theme';
 let ai=null,round=null,sel=null,phase='traps',busy=false,log=[],stats=load(),level=read(LKEY)||'base',lastTrap=null,misses=0;
 if(!LV[level])level='base';
 
@@ -385,14 +524,14 @@ function start(r){
   if(level==='support'&&round.terms.length)addLog('aid','Опорные понятия рядом','Они в рамке «Цель обучения» над текстом. Пользуйся ими, когда объясняешь.');
   render();status();
 }
-function restart(lv){if(lv){level=lv;store(LKEY,lv)}start(clone(round.src))}
+function restart(lv){if(lv){level=lv;store(LKEY,lv);toast('Уровень «'+LV[lv]+'»: раунд начат заново')}start(clone(round.src))}
 function drawLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===level)))}
 function drawGoal(){
-  $('goal').innerHTML='<p class="g-aim"><b>Цель обучения'+(round.code?' '+esc(round.code):'')+':</b> '+esc(round.goal||'Находит и объясняет ошибки в объяснении темы «'+round.topic+'».')+'</p>'+
+  $('goal').innerHTML='<p class="g-aim"><b>Цель обучения'+(round.code?' '+esc(round.code):'')+':</b> '+tex(round.goal||'Находит и объясняет ошибки в объяснении темы «'+round.topic+'».')+'</p>'+
   '<table class="desc"><thead><tr><th>Дескриптор: обучающийся</th><th>Балл</th></tr></thead><tbody>'+
   D.map(d=>'<tr><td>'+esc(d.name)+'<span>'+esc(d.lvl)+'</span></td><td>'+d.max+'</td></tr>').join('')+
   '</tbody><tfoot><tr><td>Всего за всю работу</td><td>10</td></tr></tfoot></table>'+
-  (level==='support'&&round.terms.length?'<div class="terms"><b>Опорные понятия</b><ul>'+round.terms.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':'');
+  (level==='support'&&round.terms.length?'<div class="terms"><b>Опорные понятия</b><ul>'+round.terms.map(t=>'<li>'+tex(t)+'</li>').join('')+'</ul></div>':'');
 }
 function ranges(){
   const r=round.traps.filter(t=>t.found).map(t=>[t.s,t.e,'found']);
@@ -436,12 +575,12 @@ function setPanel(){
 }
 function setQuote(){
   const q=$('quote');q.classList.remove('task','has');
-  if(phase==='task'&&round.task){q.innerHTML='<b>'+esc(round.task.title)+'</b>'+esc(round.task.q);q.classList.add('has','task');return}
+  if(phase==='task'&&round.task){q.innerHTML='<b>'+esc(round.task.title)+'</b>'+tex(round.task.q);q.classList.add('has','task');return}
   if(sel&&phase==='traps'){q.textContent='«'+round.text.slice(sel.s,sel.e)+'»';q.classList.add('has')}
   else q.textContent=phase==='end'?'Раунд завершён. Итоги ниже.':'Ничего не выделено';
 }
-function addLog(kind,title,text,q){log.unshift({kind,title,text,q});
-  $('log').innerHTML=log.map(l=>'<li class="'+l.kind+'"><span class="t">'+esc(l.title)+'</span>'+esc(l.text||'')+(l.q?'<span class="q">'+esc(l.q)+'</span>':'')+'</li>').join('');}
+function addLog(kind,title,text,q){log.unshift({kind,title,text,q});drawLog()}
+function drawLog(){$('log').innerHTML=log.map(l=>'<li class="'+l.kind+'"><span class="t">'+esc(l.title)+'</span>'+tex(l.text||'')+(l.q?'<span class="q">'+esc(plain(l.q))+'</span>':'')+'</li>').join('')}
 function setBusy(msg){busy=!!msg;$('busy').hidden=!msg;$('busy').textContent=msg||'';status()}
 
 function offsets(node,off){const r=document.createRange();r.selectNodeContents($('txt'));r.setEnd(node,off);return r.toString().length}
@@ -493,7 +632,7 @@ async function check(){
   }
   if(v&&v.verdict==='caught'){
     t.found=true;lastTrap=null;
-    addLog('ok','Поймал!',String(v.feedback||t.why));
+    addLog('ok','Поймал!',String(v.feedback||t.why));boom(false);
     clearSel();$('ex').value='';status(true);
     if(round.traps.every(t=>t.found))endTraps();
   }else{
@@ -606,7 +745,7 @@ function report(m){
   const fb=feedback(m);
   return 'Қақпан · формативное оценивание\n'+
   'Предмет: '+round.subject+(round.grade?', '+round.grade:'')+'\nТема: '+round.topic+'\n'+
-  'Цель обучения: '+(round.code?round.code+' ':'')+(round.goal||'—')+'\n'+
+  'Цель обучения: '+(round.code?round.code+' ':'')+plain(round.goal||'—')+'\n'+
   'Уровень поддержки: '+LV[level]+'\n'+
   'Балл: '+m.final+' из 10\n'+
   D.map(d=>'• '+d.name+': '+fmt(m[d.k])+' из '+d.max).join('\n')+'\n'+
@@ -620,15 +759,20 @@ function finishAll(){
   phase='end';sel=null;setQuote();render();
   const m=marks(),fb=feedback(m);
   round.traps.forEach(t=>{const k=stats[t.type]||(stats[t.type]={s:0,c:0});k.s++;if(t.found)k.c++});
-  stats.rounds=(stats.rounds||0)+1;stats.scores=(stats.scores||[]).concat(m.final).slice(-20);save();drawMap();status(true);
+  stats.rounds=(stats.rounds||0)+1;stats.scores=(stats.scores||[]).concat(m.final).slice(-20);
+  stats.hist=(stats.hist||[]).concat({t:round.topic,f:m.final}).slice(-20);save();drawMap();status(true);
+  const z={};round.traps.forEach(t=>{const k=z[t.type]||(z[t.type]=[0,0]);k[0]++;if(t.found)k[1]++});
+  round.result={v:1,s:round.subject,g:round.grade||'',t:round.topic,l:level,f:m.final,d:[m.d1,m.d2,m.d3].map(x=>Math.round(x*10)/10),z,h:[round.help.zone,round.help.aid],x:0,ts:Date.now()};
+  $('st-code').hidden=true;$('st-code').value='';$('st-name').value=read(NKEY)||'';
+  if(m.final>=9)setTimeout(()=>boom(true),350);
   $('res-title').textContent=m.final>=9?'Отличная работа':m.final>=7?'Хорошая работа':m.final>=5?'Есть над чем поработать':'Нужна ещё тренировка';
   $('res-sub').textContent='Формативное оценивание · '+round.subject+(round.grade?', '+round.grade:'')+' · уровень «'+LV[level]+'»';
   $('res-pts').textContent=m.final+' / 10';
   $('res-desc').innerHTML=D.map(d=>{const v=m[d.k];return '<div class="row"><b>'+esc(d.name)+'<span>'+esc(d.lvl)+'</span></b><div class="bar"><i style="width:'+Math.round(v/d.max*100)+'%"></i></div><em>'+fmt(v)+' из '+d.max+'</em></div>'}).join('');
   $('res-fb').innerHTML='<div><h3>Получилось</h3><ul>'+fb.good.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><h3>Что улучшить</h3><ul>'+fb.fix.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><h3>Следующий шаг</h3><p>'+esc(fb.next)+'</p></div>';
   $('res-cards').innerHTML=round.traps.map(t=>{const how=t.found?'Поймано с '+t.tries+'-й попытки'+(t.zoned?', с подсказкой':'')+(t.aided?', с опорой':''):'Пропущено';
-    return '<div class="card"><span class="tag">'+esc(TYPES[t.type])+'</span> <span class="st '+(t.found?'ok':'no')+'">'+esc(how)+'</span><p><s>'+esc(t.f)+'</s></p><p><b>Правильно:</b> '+esc(t.fix)+'</p><p>'+esc(t.why)+'</p></div>'}).join('')+
-    (round.task?'<div class="card"><span class="tag">'+(round.task.isHard?'Вызов':'Применение')+'</span> <span class="st '+(round.taskPts>=2?'ok':'no')+'">'+round.taskPts+' из 3</span><p>'+esc(round.task.q)+'</p><p><b>Эталон:</b> '+esc(round.task.ans||'—')+'</p></div>':'');
+    return '<div class="card"><span class="tag">'+esc(TYPES[t.type])+'</span> <span class="st '+(t.found?'ok':'no')+'">'+esc(how)+'</span><p><s>'+esc(t.f)+'</s></p><p><b>Правильно:</b> '+tex(t.fix)+'</p><p>'+tex(t.why)+'</p></div>'}).join('')+
+    (round.task?'<div class="card"><span class="tag">'+(round.task.isHard?'Вызов':'Применение')+'</span> <span class="st '+(round.taskPts>=2?'ok':'no')+'">'+round.taskPts+' из 3</span><p>'+tex(round.task.q)+'</p><p><b>Эталон:</b> '+tex(round.task.ans||'—')+'</p></div>':'');
   $('res-correct').textContent=round.correct;
   $('x-topic').textContent=round.topic;$('x-trap').value='';$('x-why').value='';$('x-out').textContent='';
   $('rep').textContent=report(m);
@@ -645,11 +789,12 @@ async function extra(){
     catch(e){o.textContent='ИИ не ответил. Обменяйся ловушкой с соседом по парте: пусть найдёт ошибку, а ты проверь.'}
     $('b-extra').disabled=false;
   }else o.textContent='Готово! Обменяйся ловушкой с соседом по парте: пусть найдёт ошибку и объяснит её, а ты проверь. Это взаимооценивание.';
-  if(!round.extraDone){round.extraDone=true;stats.extra=(stats.extra||0)+1;save();$('rep').textContent=report(marks())}
+  if(!round.extraDone){round.extraDone=true;stats.extra=(stats.extra||0)+1;save();$('rep').textContent=report(marks());
+    if(round.result){round.result.x=1;if(!$('st-code').hidden)makeCode()}}
 }
 async function copyRep(){
   const t=$('rep').textContent,b=$('b-copy');
-  try{await navigator.clipboard.writeText(t);b.textContent='Скопировано'}
+  try{await navigator.clipboard.writeText(t);b.textContent='Скопировано';toast('Отчёт скопирован, вставь его в журнал')}
   catch(e){const r=document.createRange();r.selectNodeContents($('rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Выделено, нажми Ctrl+C'}
   setTimeout(()=>{b.textContent='Скопировать отчёт'},2500);
 }
@@ -663,7 +808,130 @@ function drawMap(){
   $('rows').innerHTML=Object.keys(TYPES).map(k=>{const x=d[k]||{s:0,c:0},p=x.s?Math.round(x.c/x.s*100):0;
     return '<div class="row'+(k===w?' weak':'')+'"><b>'+TYPES[k]+'</b><div class="bar"><i style="width:'+p+'%"></i></div><em>'+x.c+' из '+x.s+'</em></div>'}).join('');
   $('weak').textContent=w?'Слепая зона: '+TYPES[w].toLowerCase()+'. Такие ловушки будут встречаться чаще.':'';
+  const H=stats.hist&&stats.hist.length?stats.hist:(stats.scores||[]).map(f=>({t:'',f}));
+  const ph=H.length?H:[{t:'Пример',f:4},{t:'Пример',f:5},{t:'Пример',f:5},{t:'Пример',f:7},{t:'Пример',f:6},{t:'Пример',f:8}];
+  const red=cv('--red'),blue=cv('--miss');
+  const a=chart('ch-prog',{type:'line',data:{labels:ph.map((x,i)=>String(i+1)),datasets:[{label:'Балл',data:ph.map(x=>x.f),borderColor:red,backgroundColor:al(red,.12),fill:true,tension:.3,pointRadius:4,pointBackgroundColor:red,borderDash:H.length?[]:[6,4]}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:calm()?false:{duration:600},scales:{y:{min:0,max:10,ticks:{stepSize:2}},x:{title:{display:true,text:H.length?'раунд':'пример'}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>ph[it[0].dataIndex].t||('Раунд '+(it[0].dataIndex+1)),label:it=>'Балл: '+it.raw+' из 10'}}}}});
+  const K=Object.keys(TYPES);
+  const b=chart('ch-zones',{type:'radar',data:{labels:K.map(k=>TYPES[k]),datasets:[{label:'% найденных',data:K.map(k=>{const x=d[k];return x&&x.s?Math.round(x.c/x.s*100):0}),borderColor:blue,backgroundColor:al(blue,.18),pointBackgroundColor:K.map(k=>k===w?red:blue),pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:calm()?false:{duration:600},scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent'},pointLabels:{font:{size:13}}}},plugins:{legend:{display:false}}}});
+  const ok=!!(a&&b);$('charts').hidden=!ok;$('rows').hidden=ok;
 }
+
+/* ---------- Код результата для учителя ---------- */
+function enc(o){return 'KQ1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(c){try{c=String(c).trim();if(!/^KQ1\./.test(c))return null;let b=c.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(!o||typeof o.f!=='number')return null;
+  return {n:String(o.n||'Без имени').slice(0,40),s:String(o.s||''),g:String(o.g||''),t:String(o.t||''),l:LV[o.l]?o.l:'base',f:Math.min(10,Math.max(1,Math.round(o.f))),
+    d:(Array.isArray(o.d)?o.d:[0,0,0]).slice(0,3).map(x=>+x||0),z:o.z&&typeof o.z==='object'?o.z:{},h:Array.isArray(o.h)?o.h.map(x=>+x||0):[0,0],x:o.x?1:0,ts:+o.ts||Date.now()}}catch(e){return null}}
+function makeCode(){
+  if(!round||!round.result)return;
+  const n=$('st-name').value.trim();store(NKEY,n||null);
+  const c=enc(Object.assign({n:n||'Без имени'},round.result));store(MKEY,c);
+  const o=$('st-code');o.hidden=false;o.value=c;o.select();
+  const cp=navigator.clipboard?Promise.race([navigator.clipboard.writeText(c).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))]).catch(()=>false):Promise.resolve(false);
+  cp.then(ok=>toast(ok?'Код скопирован. Отправь его учителю':'Код выделен. Скопируй его и отправь учителю',ok));
+}
+
+/* ---------- Панель учителя ---------- */
+let cls=[];try{cls=JSON.parse(read(CKEY)||'[]')||[]}catch(e){cls=[]}
+function saveCls(){store(CKEY,JSON.stringify(cls))}
+const grpOf=f=>f<=4?'support':f<=7?'base':'hard';
+function latest(){const m=new Map();cls.forEach(r=>{const k=r.n.toLowerCase();const p=m.get(k);if(!p||r.ts>p.ts)m.set(k,r)});return [...m.values()]}
+function addRows(list){let n=0;list.forEach(r=>{if(!r)return;if(cls.some(x=>x.n===r.n&&x.t===r.t&&x.ts===r.ts))return;cls.push(r);n++});saveCls();drawTeacher();return n}
+function addCodes(){
+  const raw=$('t-codes').value,toks=raw.match(/KQ1\.[A-Za-z0-9_-]+/g)||[];
+  if(!toks.length){toast('Не нашёл кодов. Код начинается с KQ1.');return}
+  const rows=toks.map(dec),bad=rows.filter(x=>!x).length,n=addRows(rows);
+  $('t-codes').value='';toast('Добавлено результатов: '+n+(bad?' · не прочитано: '+bad:''),n>0);
+}
+function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function demoClass(){
+  const N=['Айгерим С.','Нурсултан Б.','Алихан Т.','Дана К.','Ерасыл М.','Аружан Н.','Темирлан А.','Мадина Ж.','Санжар Е.','Камила Р.','Даниял О.','Томирис Б.','Арман К.','Жансая Т.','Мирас Д.','Асель Н.','Бекзат С.','Амина Ж.','Диас М.','Айша К.','Ернур А.','Сабина Т.','Алдияр Р.','Инкар Ш.'];
+  const r=rng(2812),now=Date.now();
+  return N.map((n,i)=>{const a=.32+r()*.68,l=a<.45?'support':a>.8?'hard':'base';
+    const f1=r()<a+.3,f2=r()<a+.08,zn=(!f1||!f2)&&r()<.6?1:0,ad=r()<1-a?1+(r()<.4?1:0):0;
+    const d1=(f1?1.5:0)+(f2?1.5:0)-(zn?.75:0),d2=Math.max(0,(f1?2:0)+(f2?2:0)-ad*.5-(r()<.3?.5:0)),d3=a>.78?3:a>.58?2:a>.4?(r()<.5?1:2):(r()<.6?0:1);
+    const f=Math.min(10,Math.max(1,Math.round(d1+d2+d3)));
+    return {n,s:'Физика',g:'7 класс',t:'Масса и вес',l,f,d:[d1,d2,d3].map(x=>Math.round(Math.max(0,x)*10)/10),z:{swap:[1,f1?1:0],logic:[1,f2?1:0]},h:[zn,ad],x:a>.8&&r()<.6?1:0,ts:now-(N.length-i)*60000,demo:1}});
+}
+function drawTeacher(){
+  const L=latest(),has=L.length>0;
+  $('t-demo').hidden=!cls.some(r=>r.demo);$('t-empty').hidden=has;$('t-body').hidden=!has;
+  const avg=has?L.reduce((s,r)=>s+r.f,0)/L.length:0;
+  const K=[[has?String(L.length):'—','учеников'],[has?fmt(avg):'—','средний балл из 10'],[has?L.filter(r=>r.f>=7).length+' из '+L.length:'—','справились (7–10 баллов)'],[has?String(L.filter(r=>r.f<=4).length):'—','нужна поддержка (1–4)']];
+  $('t-kpis').innerHTML=K.map(k=>'<div class="kpi"><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>').join('');
+  if(!has){Object.keys(charts).filter(k=>k.startsWith('t-')).forEach(k=>{charts[k].destroy();delete charts[k]});return}
+  const G={support:[],base:[],hard:[]};L.forEach(r=>G[grpOf(r.f)].push(r));
+  const GT={support:['С опорой','1–4 балла: дайте уровень «С опорой» и разберите опорные понятия вместе.'],base:['Базовый','5–7 баллов: тот же уровень, цель — обойтись без подсказок.'],hard:['Вызов','8–10 баллов: уровень «Вызов» и «Обратный капкан» для класса.']};
+  $('t-groups').innerHTML=Object.keys(G).map(k=>'<div class="grp '+k+'"><h3>'+GT[k][0]+' · '+G[k].length+'</h3><p>'+GT[k][1]+'</p><ul>'+(G[k].sort((a,b)=>a.f-b.f).map(r=>'<li>'+esc(r.n)+' — '+r.f+'</li>').join('')||'<li>никого</li>')+'</ul></div>').join('');
+  const red=cv('--red'),blue=cv('--miss'),hl=cv('--hl');
+  const dist=Array.from({length:10},(_,i)=>L.filter(r=>r.f===i+1).length);
+  const o={responsive:true,maintainAspectRatio:false,animation:calm()?false:{duration:600},plugins:{legend:{display:false}}};
+  const c1=chart('t-ch-dist',{type:'bar',data:{labels:dist.map((_,i)=>String(i+1)),datasets:[{label:'Учеников',data:dist,backgroundColor:dist.map((_,i)=>i<4?blue:i<7?hl:red),borderRadius:6}]},options:Object.assign({},o,{scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{title:{display:true,text:'балл'}}}})});
+  const Z={};L.forEach(r=>Object.keys(r.z||{}).forEach(k=>{if(!TYPES[k])return;const a=Z[k]||(Z[k]=[0,0]);a[0]+=+r.z[k][0]||0;a[1]+=+r.z[k][1]||0}));
+  const zk=Object.keys(TYPES).filter(k=>Z[k]&&Z[k][0]);
+  const c2=chart('t-ch-zones',{type:'bar',data:{labels:zk.map(k=>TYPES[k]),datasets:[{label:'% найденных',data:zk.map(k=>Math.round(Z[k][1]/Z[k][0]*100)),backgroundColor:zk.map(k=>Z[k][1]/Z[k][0]<.6?blue:red),borderRadius:6}]},options:Object.assign({},o,{indexAxis:'y',scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'}}}})});
+  const dm=D.map((d,i)=>Math.round(L.reduce((s,r)=>s+(r.d[i]||0),0)/L.length/d.max*100));
+  const c3=chart('t-ch-desc',{type:'bar',data:{labels:['Находит','Объясняет','Применяет'],datasets:[{label:'% от максимума',data:dm,backgroundColor:[red,al(red,.7),al(red,.45)],borderRadius:6}]},options:Object.assign({},o,{scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}})});
+  $('t-charts').hidden=!(c1&&c2&&c3);
+  drawGrid();
+}
+function rowsOf(){return cls.slice().sort((a,b)=>b.ts-a.ts).map(r=>[r.n,r.t+(r.g?', '+r.g.replace(' класс',' кл.'):''),LV[r.l],r.f,fmt(r.d[0]),fmt(r.d[1]),fmt(r.d[2]),r.h[0]+' / '+r.h[1],LV[grpOf(r.f)]])}
+const COLS=['Ученик','Тема','Уровень','Балл','Нашёл /3','Объяснил /4','Применил /3','Помощь','Группа'];
+let grid=null;
+const GLANG={search:{placeholder:'Поиск ученика…'},sort:{sortAsc:'По возрастанию',sortDesc:'По убыванию'},pagination:{previous:'Назад',next:'Вперёд',navigate:(p,t)=>'Страница '+p+' из '+t,page:p=>'Страница '+p,showing:'Показаны',of:'из',to:'–',results:()=>'результатов'},loading:'Загрузка…',noRecordsFound:'Ничего не найдено',error:'Не удалось показать таблицу'};
+function drawGrid(){
+  const el=$('t-grid'),R=rowsOf();
+  if(window.gridjs){try{
+    try{grid&&grid.destroy&&grid.destroy()}catch(e){}
+    el.innerHTML='';const box=document.createElement('div');el.appendChild(box);
+    grid=new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},language:GLANG});grid.render(box);
+    return}catch(e){grid=null}}
+  el.innerHTML='<table class="ttab"><thead><tr>'+COLS.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function csv(){
+  if(!cls.length){toast('Нет данных для выгрузки');return}
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const t='﻿'+[COLS].concat(rowsOf()).map(r=>r.map(q).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='kakpan-klass.csv';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('CSV скачан: открывается в Excel',true);
+}
+let clearT=null;
+function clearCls(){
+  const b=$('t-clear');
+  if(!clearT){b.textContent='Точно очистить? Нажми ещё раз';clearT=setTimeout(()=>{clearT=null;b.textContent='Очистить'},3500);return}
+  clearTimeout(clearT);clearT=null;b.textContent='Очистить';cls=[];saveCls();drawTeacher();toast('Данные класса удалены из этого браузера');
+}
+
+/* ---------- Тур для жюри ---------- */
+function tour(){
+  const dj=window.driver&&window.driver.js;
+  if(!dj){toast('Тур не загрузился: нужен интернет');return}
+  if(!cls.length)addRows(demoClass());
+  if(phase==='end'){start(clone(round.src))}
+  const S=(el,title,description,side)=>({element:el,popover:{title,description,side:side||'bottom',align:'start'}});
+  dj.driver({showProgress:true,smoothScroll:true,allowClose:true,nextBtnText:'Далее →',prevBtnText:'← Назад',doneBtnText:'Готово',progressText:'{{current}} из {{total}}',steps:[
+    {popover:{title:'Қақпан за минуту',description:'ИИ объясняет тему и специально прячет в объяснении ошибки. Ученик находит их и объясняет. ИИ не решает за ученика, а тренирует его критическое мышление.'}},
+    S('#chips','Готовые раунды','Раунды по физике, биологии и математике проверены вручную. Работают без ключа ИИ.'),
+    S('#gen','Генератор на ИИ','Любой предмет, класс и тема. Учитель может вставить цель обучения из своего КТП, и ИИ подстроит текст и задания под неё.'),
+    S('#levels','Дифференциация','Три уровня: «С опорой», «Базовый», «Вызов». Цель одна, а поддержка разная.'),
+    S('#goalbox','Цель и дескрипторы','Ученик заранее знает, за что получит баллы: найти 3 + объяснить 4 + применить 3 = 10.'),
+    S('.paper','Текст с ловушками','Выдели подозрительное место или нажми на предложение.','top'),
+    S('#ex','Объясни своими словами','ИИ оценивает рассуждение, а не клик. Если объяснение неполное, он задаёт наводящий вопрос и не выдаёт ответ.','left'),
+    S('#b-help','Помощь по шагам','Сначала подсказка, где искать, потом опора. Помощь немного снижает балл только за это задание.','left'),
+    S('.status','Балл из 10','Формативный балл за всю работу: найти, объяснить и применить знание в новой ситуации.','left'),
+    S('#map-sec','Прогресс и слепые зоны','Графики баллов и типов ошибок, которые ученик пропускает. Новые раунды чаще бьют по слабым местам.','top'),
+    S('#teacher','Панель учителя','Коды результатов учеников превращаются в картину по классу: средний балл, слепые зоны и готовые группы для дифференциации.','top'),
+    {popover:{title:'Попробуйте сами',description:'Выделите в тексте подозрительное место и объясните ошибку. Удачной охоты!'}}]}).drive();
+}
+
+/* ---------- Тема ---------- */
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$('b-theme').textContent=isDark()?'Светлая тема':'Тёмная тема'}
+function redraw(){drawMap();drawTeacher()}
 
 function genPrompt(subj,grade,topic,level,lang,goal){
   const n=level==='Хитрый'?3:2,w=weakest(),gr=grade.replace('класс','класса');
@@ -674,7 +942,7 @@ function genPrompt(subj,grade,topic,level,lang,goal){
   '2) Сделай копию и вставь в неё ровно '+n+' ловушки разных типов: fact (фактическая ошибка), calc (ошибка в вычислении), logic (логическая ошибка, вывод не следует), swap (подмена понятий).'+(w?' Одна ловушка обязательно типа '+w+'.':'')+'\n'+
   'Каждая ловушка — короткий фрагмент из 3–12 слов, который ДОСЛОВНО и ровно один раз встречается в тексте с ловушками. Кроме ловушек, ошибок в тексте быть не должно.\n'+
   '3) Для каждой ловушки: hint — наводящий вопрос; aid — опора для ученика, которому трудно: шаг рассуждения или ключевое понятие, сильнее подсказки, но без готового ответа.\n'+
-  '4) terms — 2–4 опорных понятия или формулы темы, которые помогают, но прямо не называют ловушки.\n'+
+  '4) terms — 2–4 опорных понятия или формулы темы, которые помогают, но прямо не называют ловушки. Формулы в terms, aid, task и answer пиши в LaTeX между знаками $…$ (в text и correct_text — обычным текстом без LaTeX).\n'+
   '5) task — задание повышенного уровня на применение знания в новой ситуации, с эталоном answer и опорой aid. task_hard — задание уровня «Вызов» на анализ или оценку (навыки высокого порядка), с эталоном answer и опорой aid.\n'+
   'Ответь только JSON без пояснений: {"goal":"цель обучения","terms":["…"],"text":"текст с ловушками","correct_text":"правильный текст","traps":[{"fragment":"точная цитата из text","type":"fact|calc|logic|swap","why_wrong":"почему это ошибка, 1–2 предложения","correct":"как правильно, коротко","hint":"наводящий вопрос, без ответа","aid":"опора, без готового ответа"}],"task":{"question":"…","answer":"…","aid":"…"},"task_hard":{"question":"…","answer":"…","aid":"…"}}';
 }
@@ -795,12 +1063,25 @@ $('b-again').addEventListener('click',()=>{
   if(round.source==='ai'&&ai){window.scrollTo({top:0,behavior:'smooth'});$('gen').requestSubmit();return}
   const i=DEMO.findIndex(d=>d.id===round.id);start(demo(DEMO[(i+1)%DEMO.length]));toTop()});
 $('gen').addEventListener('submit',generate);
+$('b-code').addEventListener('click',makeCode);
+$('st-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();makeCode()}});
+$('t-add').addEventListener('click',addCodes);
+$('t-mine').addEventListener('click',()=>{const r=dec(read(MKEY));if(!r){toast('Сначала сыграй раунд и нажми «Код для учителя»');return}const n=addRows([r]);toast(n?'Твой результат добавлен в класс':'Этот результат уже есть в классе',n>0)});
+$('t-demo-b').addEventListener('click',()=>{cls=cls.filter(r=>!r.demo);addRows(demoClass());toast('Загружен демо-класс: 24 ученика',true)});
+$('t-csv').addEventListener('click',csv);
+$('t-clear').addEventListener('click',clearCls);
+$('b-tour').addEventListener('click',tour);
+$('b-teach').addEventListener('click',()=>$('teacher').scrollIntoView({behavior:calm()?'auto':'smooth'}));
+$('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';store(TKEY,t);setTheme(t);redraw()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!read(TKEY)){setTheme('');redraw()}});
+/* Библиотеки грузятся с CDN отложенно: когда они готовы, перерисовываем графики, формулы и таблицу. */
+addEventListener('load',()=>{drawGoal();drawLog();setQuote();redraw()});
 if('speechSynthesis' in window){$('tts').hidden=false;$('tts').addEventListener('click',speak)}
 
 $('k-btn').addEventListener('click',connectKey);
 $('k-off').addEventListener('click',()=>{store(GK,null);store(GM,null);ai=null;setMode();$('g-note').textContent='Ключ удалён из этого браузера.'});
 {const k=read(GK),m=read(GM);if(k&&m)ai=gemini(k,m)}
-setMode();drawMap();
+setTheme(read(TKEY)||'');setMode();drawMap();drawTeacher();
 start(demo(DEMO[0]));
 (async()=>{try{if(!ai&&window.claude&&window.claude.use){const s=await window.claude.use('sample');if(s&&!ai){ai=s;setMode()}}}catch(e){}})();
 }
