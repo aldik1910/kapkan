@@ -1061,7 +1061,7 @@ function genPrompt(subj,grade,topic,level,lang,goal,webContext){
   '2) Сделай копию и вставь в неё ровно '+n+' ловушки разных типов: fact (фактическая ошибка), calc (ошибка в вычислении), logic (логическая ошибка, вывод не следует), swap (подмена понятий).'+(w?' Одна ловушка обязательно типа '+w+'.':'')+'\n'+
   'Каждая ловушка — короткий фрагмент из 3–12 слов, который ДОСЛОВНО и ровно один раз встречается в тексте с ловушками. Кроме ловушек, ошибок в тексте быть не должно.\n'+
   '3) Для каждой ловушки: hint — наводящий вопрос; aid — опора для ученика, которому трудно: шаг рассуждения или ключевое понятие, сильнее подсказки, но без готового ответа.\n'+
-  '4) terms — 2–4 опорных понятия или формулы темы, которые помогают, но прямо не называют ловушки. Формулы в terms, aid, task и answer пиши в LaTeX между знаками $…$ (в text и correct_text — обычным текстом без LaTeX).\n'+
+  '4) terms — 2–4 опорных понятия или формулы темы, которые помогают, но прямо не называют ловушки. Формулы в terms, aid, task и answer пиши в LaTeX между знаками $…$ (в text, correct_text и fragment — только обычным текстом: без LaTeX, без знаков $ и обратной косой черты; единицы и греческие буквы пиши символами, например 4 Ом или 4 Ω, 12 В, R = U / I).\n'+
   '5) task — задание повышенного уровня на применение знания в новой ситуации, с эталоном answer и опорой aid. task_hard — задание уровня «Вызов» на анализ или оценку (навыки высокого порядка), с эталоном answer и опорой aid.\n'+
   'Ответь только JSON без пояснений: {"goal":"цель обучения","terms":["…"],"text":"текст с ловушками","correct_text":"правильный текст","traps":[{"fragment":"точная цитата из text","type":"fact|calc|logic|swap","why_wrong":"почему это ошибка, 1–2 предложения","correct":"как правильно, коротко","hint":"наводящий вопрос, без ответа","aid":"опора, без готового ответа"}],"task":{"question":"…","answer":"…","aid":"…"},"task_hard":{"question":"…","answer":"…","aid":"…"}}';
 }
@@ -1094,13 +1094,31 @@ function realPrompt(ex){
   'Есть ли в этом фрагменте настоящая ошибка, которая не входит в ловушки? Будь строгим. Ответь только JSON: {"real_error":true|false,"comment":"одно предложение на языке: '+LANGS[round.lang||'ru']+'"}';
 }
 function aiTask(x){return x&&typeof x==='object'&&x.question?{q:String(x.question),ans:String(x.answer||''),aid:String(x.aid||'')}:null}
+/* Учебный текст показывается как обычный текст (так работает выделение ловушек),
+   поэтому LaTeX, если ИИ всё же его вставил, переводим в обычные символы: $4 \Omega$ → 4 Ω. */
+const LTX={Omega:'Ω',omega:'ω',alpha:'α',beta:'β',gamma:'γ',Delta:'Δ',delta:'δ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',phi:'φ',theta:'θ',eta:'η',tau:'τ',nu:'ν',epsilon:'ε',varepsilon:'ε',
+  cdot:'·',times:'×',div:'÷',pm:'±',approx:'≈',neq:'≠',ne:'≠',le:'≤',leq:'≤',ge:'≥',geq:'≥',to:'→',rightarrow:'→',Rightarrow:'⇒',infty:'∞',degree:'°',circ:'°',sqrt:'√',percent:'%'};
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','n':'ⁿ'};
+const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+function delatex(t){
+  t=String(t||'');
+  if(!/[\\$]/.test(t))return t;
+  t=t.replace(/\^\s*\{?\s*\\circ\s*\}?/g,'°');
+  for(let i=0;i<3;i++)t=t.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|textrm|textbf)\s*\{([^{}]*)\}/g,'$1').replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'$1/$2').replace(/\\sqrt\s*\{([^{}]*)\}/g,'√($1)');
+  t=t.replace(/\\([A-Za-z]+)/g,(m,w)=>w in LTX?LTX[w]:(w==='left'||w==='right'?'':m))
+     .replace(/\\[,;:! ]/g,' ').replace(/\\%/g,'%').replace(/\\\\/g,' ')
+     .replace(/\^\{([0-9+\-n]+)\}|\^([0-9+\-n])/g,(m,a,b)=>[...(a||b)].map(c=>SUP[c]||c).join(''))
+     .replace(/_\{([0-9]+)\}|_([0-9])/g,(m,a,b)=>[...(a||b)].map(c=>SUB[c]||c).join(''))
+     .replace(/\$\$?/g,'').replace(/[{}]/g,'').replace(/\\/g,'').replace(/[ \t]{2,}/g,' ');
+  return t;
+}
 function fromAI(o,subj,grade,topic,level,lang,goal){
   if(o&&o.error==='unknown_topic')throw {code:'unknown_topic',reason:String(o.reason||''),suggestions:Array.isArray(o.suggestions)?o.suggestions:[]};
   if(!o||typeof o.text!=='string')throw new Error('bad');
   const r=prep({id:'ai',source:'ai',lang,subject:subj,grade,topic,level,code:'',goal:goal||String(o.goal||''),terms:(Array.isArray(o.terms)?o.terms:[]).map(String).slice(0,5),
-    text:o.text.trim(),correct:String(o.correct_text||'').trim(),
+    text:delatex(o.text).trim(),correct:delatex(o.correct_text||'').trim(),
     tbase:aiTask(o.task)||{q:'Объясни своими словами главную идею темы «'+topic+'» и приведи свой пример.',ans:'',aid:''},hard:aiTask(o.task_hard),
-    traps:(Array.isArray(o.traps)?o.traps:[]).map(t=>({f:String(t.fragment||'').trim(),type:TYPES[t.type]?t.type:'fact',why:String(t.why_wrong||''),fix:String(t.correct||''),hint:String(t.hint||'Перечитай это место. Что здесь не сходится?'),aid:String(t.aid||t.hint||''),kw:[]}))});
+    traps:(Array.isArray(o.traps)?o.traps:[]).map(t=>({f:delatex(t.fragment).trim(),type:TYPES[t.type]?t.type:'fact',why:String(t.why_wrong||''),fix:String(t.correct||''),hint:String(t.hint||'Перечитай это место. Что здесь не сходится?'),aid:String(t.aid||t.hint||''),kw:[]}))});
   if(!r.traps.length)throw new Error('notraps');return r;
 }
 /* Gemini API: основной путь — через Cloudflare Worker (ключ на сервере). Если в браузере сохранён свой ключ, используется он. */
