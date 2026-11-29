@@ -880,10 +880,14 @@ function drawTeacher(){
 }
 function rowsOf(){return cls.slice().sort((a,b)=>b.ts-a.ts).map(r=>[r.n,r.t+(r.g?', '+r.g.replace(' класс',' кл.'):''),LV[r.l],r.f,fmt(r.d[0]),fmt(r.d[1]),fmt(r.d[2]),r.h[0]+' / '+r.h[1],LV[grpOf(r.f)]])}
 const COLS=['Ученик','Тема','Уровень','Балл','Нашёл /3','Объяснил /4','Применил /3','Помощь','Группа'];
+let grid=null;
+const GLANG={search:{placeholder:'Поиск ученика…'},sort:{sortAsc:'По возрастанию',sortDesc:'По убыванию'},pagination:{previous:'Назад',next:'Вперёд',navigate:(p,t)=>'Страница '+p+' из '+t,page:p=>'Страница '+p,showing:'Показаны',of:'из',to:'–',results:()=>'результатов'},loading:'Загрузка…',noRecordsFound:'Ничего не найдено',error:'Не удалось показать таблицу'};
 function drawGrid(){
-  const el=$('t-grid'),R=rowsOf();el.innerHTML='';
-  if(window.gridjs){try{new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},
-    language:{search:{placeholder:'Поиск ученика…'},sort:{sortAsc:'По возрастанию',sortDesc:'По убыванию'},pagination:{previous:'Назад',next:'Вперёд',navigate:(p,t)=>'Страница '+p+' из '+t,page:p=>'Страница '+p,showing:'Показаны',of:'из',to:'–',results:()=>'результатов'},loading:'Загрузка…',noRecordsFound:'Ничего не найдено',error:'Ошибка'}}).render(el);return}catch(e){el.innerHTML=''}}
+  const el=$('t-grid'),R=rowsOf();
+  if(window.gridjs){try{
+    if(grid&&el.querySelector('.gridjs-container'))grid.updateConfig({data:R}).forceRender();
+    else{el.innerHTML='';grid=new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},language:GLANG});grid.render(el)}
+    return}catch(e){grid=null}}
   el.innerHTML='<table class="ttab"><thead><tr>'+COLS.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 function csv(){
