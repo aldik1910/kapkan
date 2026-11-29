@@ -1020,6 +1020,26 @@ function gemini(key,model){
   };
   return {json:call,name:'Gemini'};
 }
+/* Gemini через Cloudflare Worker: ключ хранится там как секрет GEMINI_KEY, в коде его нет. */
+function geminiProxy(model){
+  const call=async prompt=>{
+    const r=await fetch(TWORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gemini:{prompt}})});
+    if(r.status===429)throw {code:'rate_limited'};
+    if(!r.ok)throw {code:'error'};
+    const d=await r.json();
+    const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?/i,'').replace(/```\s*$/,'').trim();
+    return JSON.parse(t);
+  };
+  return {json:call,name:'Gemini',proxy:true,model};
+}
+async function autoConnect(){
+  try{
+    const r=await fetch(TWORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gemini:'ping'})});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d&&d.ok&&!ai){ai=geminiProxy(d.model);setMode()}
+  }catch(e){}
+}
 async function connectKey(){
   const key=$('g-key').value.trim()||read(GK);
   if(!key){$('g-note').textContent='Вставь ключ Gemini API. Получить его бесплатно можно на aistudio.google.com (раздел API keys).';return}
@@ -1057,7 +1077,7 @@ async function generate(ev){
 }
 function setMode(){
   const m=$('mode');m.textContent=ai?'ИИ подключён'+(ai.name?' ('+ai.name+')':''):'Демо-режим: готовые раунды';m.classList.toggle('on',!!ai);
-  const g=ai&&ai.name==='Gemini';$('k-off').hidden=!g;$('keyrow').querySelector('label').hidden=g;$('k-btn').hidden=g;$('keyrow').hidden=!!ai&&!g;
+  const g=ai&&ai.name==='Gemini'&&!ai.proxy;$('k-off').hidden=!g;$('keyrow').querySelector('label').hidden=g;$('k-btn').hidden=g;$('keyrow').hidden=!!ai&&!g;
   $('g-btn').disabled=!ai;$('g-btn').textContent=ai?'Сгенерировать с ИИ':'Нужен ИИ';
 }
 function speak(){
@@ -1098,11 +1118,12 @@ addEventListener('load',()=>{drawGoal();drawLog();setQuote();redraw()});
 if('speechSynthesis' in window){$('tts').hidden=false;$('tts').addEventListener('click',speak)}
 
 $('k-btn').addEventListener('click',connectKey);
-$('k-off').addEventListener('click',()=>{store(GK,null);store(GM,null);ai=null;setMode();$('g-note').textContent='Ключ удалён из этого браузера.'});
+$('k-off').addEventListener('click',()=>{store(GK,null);store(GM,null);ai=null;setMode();$('g-note').textContent='Ключ удалён из этого браузера.';autoConnect()});
 {const k=read(GK),m=read(GM);if(k&&m)ai=gemini(k,m)}
 setTheme(read(TKEY)||'');setMode();drawMap();drawTeacher();
 start(demo(DEMO[0]));
 (async()=>{try{if(!ai&&window.claude&&window.claude.use){const s=await window.claude.use('sample');if(s&&!ai){ai=s;setMode()}}}catch(e){}})();
+if(!ai)autoConnect();
 }
 </script>
 </body>
