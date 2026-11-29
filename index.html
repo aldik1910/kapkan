@@ -1119,7 +1119,10 @@ function fromAI(o,subj,grade,topic,level,lang,goal){
     text:delatex(o.text).trim(),correct:delatex(o.correct_text||'').trim(),
     tbase:aiTask(o.task)||{q:'Объясни своими словами главную идею темы «'+topic+'» и приведи свой пример.',ans:'',aid:''},hard:aiTask(o.task_hard),
     traps:(Array.isArray(o.traps)?o.traps:[]).map(t=>({f:delatex(t.fragment).trim(),type:TYPES[t.type]?t.type:'fact',why:String(t.why_wrong||''),fix:String(t.correct||''),hint:String(t.hint||'Перечитай это место. Что здесь не сходится?'),aid:String(t.aid||t.hint||''),kw:[]}))});
-  if(!r.traps.length)throw new Error('notraps');return r;
+  if(!r.traps.length)throw new Error('notraps');
+  /* Сколько ловушек ИИ заявил, но их не удалось найти в тексте: такие ошибки остались бы в тексте без засчитывания. */
+  r.lost=Math.max(0,(Array.isArray(o.traps)?o.traps.length:0)-r.traps.length);
+  return r;
 }
 /* Gemini API: основной путь — через Cloudflare Worker (ключ на сервере). Если в браузере сохранён свой ключ, используется он. */
 const GK='kakpan-gemini-key',GM='kakpan-gemini-model',GURL='https://generativelanguage.googleapis.com/v1beta/';
@@ -1212,6 +1215,7 @@ async function generate(ev){
     if(tc&&tc.ok===false)throw {code:'unknown_topic',reason:String(tc.reason||''),suggestions:Array.isArray(tc.suggestions)?tc.suggestions:[]};
     $('g-note').textContent=webContext?'Тема найдена. Генерирую раунд с учётом актуальных данных…':'Генерирую раунд…';
     let o=null,r=null,last=null,best=null;const need=level==='Хитрый'?3:2;
+    const score=x=>Math.min(x.traps.length,need)-2*(x.lost||0);
     for(let i=0;i<3&&!r;i++){
       try{
         if(i)$('g-note').textContent='Ещё одна попытка ('+(i+1)+' из 3)…';
@@ -1220,14 +1224,14 @@ async function generate(ev){
         $('g-note').textContent='Контролёр проверяет, что кроме ловушек ошибок нет…';
         let c=null;try{c=await ai.json(controlPrompt(o),{modelTier:'default'})}catch(e){console.warn('Капкан: контролёр не ответил',e)}
         if(c&&c.ok===false&&i<2){$('g-note').textContent='Контролёр нашёл лишнюю ошибку. Генерирую заново…';continue}
-        if(cand.traps.length<need&&i<2){if(!best||cand.traps.length>best.traps.length)best=cand;$('g-note').textContent='Нашлось меньше ловушек, чем нужно. Генерирую ещё раз…';continue}
+        if((cand.traps.length<need||cand.lost)&&i<2){if(!best||score(cand)>score(best))best=cand;$('g-note').textContent='Не все ловушки удалось отметить в тексте. Генерирую ещё раз…';continue}
         r=cand;
       }catch(e){
         last=e;console.warn('Капкан: попытка генерации не удалась',e);
         if(e&&(e.code==='rate_limited'||e.code==='bad_key'||e.code==='not_granted'||e.code==='unknown_topic'))throw e;
       }
     }
-    if(best&&(!r||best.traps.length>r.traps.length))r=best;
+    if(best&&(!r||score(best)>score(r)))r=best;
     if(!r)throw last||new Error('no_round');
     start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'.';
     $('txt').scrollIntoView({behavior:'smooth',block:'center'});
