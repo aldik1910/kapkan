@@ -885,8 +885,9 @@ const GLANG={search:{placeholder:'Поиск ученика…'},sort:{sortAsc:'
 function drawGrid(){
   const el=$('t-grid'),R=rowsOf();
   if(window.gridjs){try{
-    if(grid&&el.querySelector('.gridjs-container'))grid.updateConfig({data:R}).forceRender();
-    else{el.innerHTML='';grid=new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},language:GLANG});grid.render(el)}
+    try{grid&&grid.destroy&&grid.destroy()}catch(e){}
+    el.innerHTML='';const box=document.createElement('div');el.appendChild(box);
+    grid=new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},language:GLANG});grid.render(box);
     return}catch(e){grid=null}}
   el.innerHTML='<table class="ttab"><thead><tr>'+COLS.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
