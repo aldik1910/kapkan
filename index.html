@@ -214,12 +214,18 @@ footer{padding:20px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1
 #t-grid .gridjs-footer{background:var(--paper);border-color:var(--line);color:var(--muted);box-shadow:none}
 #t-grid input.gridjs-search-input{background:var(--paper);color:var(--ink);border-color:var(--line);min-height:44px}
 #t-grid button{min-height:34px;border-radius:0;padding:5px 12px;border-width:1px}
+#t-grid th.gridjs-th,#t-grid td.gridjs-td{padding:8px 10px;white-space:nowrap}
+#t-grid .gridjs-th-content{overflow:visible;text-overflow:clip;white-space:nowrap}
+#t-grid .gridjs-wrapper{overflow-x:auto}
+#t-grid table.gridjs-table{table-layout:auto;width:100%}
 #t-grid .gridjs-pagination .gridjs-pages button{background:var(--paper);color:var(--ink);border-color:var(--line)}
 #t-grid .gridjs-pagination .gridjs-pages button.gridjs-currentPage{background:var(--soft);font-weight:700}
-.driver-popover{font-family:"Golos Text",system-ui,sans-serif;border-radius:14px;max-width:340px}
+.driver-popover{font-family:"Golos Text",system-ui,sans-serif;border-radius:14px;max-width:380px;min-width:300px}
 .driver-popover-title{font-family:Unbounded,"Golos Text",sans-serif;font-size:17px}
 .driver-popover-description{font-size:15px;line-height:1.5}
-.driver-popover button{min-height:34px;padding:4px 12px;border:1px solid #c9cde0;border-radius:8px;text-shadow:none;font-size:14px}
+.driver-popover button{min-height:34px;padding:4px 12px;border:1px solid #c9cde0;border-radius:8px;text-shadow:none;font-size:14px;white-space:nowrap}
+.driver-popover-progress-text{white-space:nowrap}
+.driver-popover-navigation-btns{flex-wrap:nowrap;gap:6px}
 .driver-popover .driver-popover-next-btn{background:#cf2e2a;border-color:#cf2e2a;color:#fff}
 .driver-popover button.driver-popover-close-btn{border:0;min-height:0;padding:0}
 .notyf button{min-height:0;padding:0;border:0}
@@ -824,7 +830,8 @@ function makeCode(){
   const n=$('st-name').value.trim();store(NKEY,n||null);
   const c=enc(Object.assign({n:n||'Без имени'},round.result));store(MKEY,c);
   const o=$('st-code');o.hidden=false;o.value=c;o.select();
-  navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('Код скопирован. Отправь его учителю',true),()=>toast('Код выделен. Скопируй его и отправь учителю'));
+  const cp=navigator.clipboard?Promise.race([navigator.clipboard.writeText(c).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))]).catch(()=>false):Promise.resolve(false);
+  cp.then(ok=>toast(ok?'Код скопирован. Отправь его учителю':'Код выделен. Скопируй его и отправь учителю',ok));
 }
 
 /* ---------- Панель учителя ---------- */
@@ -871,11 +878,11 @@ function drawTeacher(){
   $('t-charts').hidden=!(c1&&c2&&c3);
   drawGrid();
 }
-function rowsOf(){return cls.slice().sort((a,b)=>b.ts-a.ts).map(r=>[r.n,r.t+(r.g?' ('+r.g+')':''),LV[r.l],r.f,fmt(r.d[0]),fmt(r.d[1]),fmt(r.d[2]),r.h[0]+' / '+r.h[1],LV[grpOf(r.f)]])}
-const COLS=['Ученик','Тема','Уровень','Балл','Находит (3)','Объясняет (4)','Применяет (3)','Подсказки / опоры','Группа'];
+function rowsOf(){return cls.slice().sort((a,b)=>b.ts-a.ts).map(r=>[r.n,r.t+(r.g?', '+r.g.replace(' класс',' кл.'):''),LV[r.l],r.f,fmt(r.d[0]),fmt(r.d[1]),fmt(r.d[2]),r.h[0]+' / '+r.h[1],LV[grpOf(r.f)]])}
+const COLS=['Ученик','Тема','Уровень','Балл','Нашёл /3','Объяснил /4','Применил /3','Помощь','Группа'];
 function drawGrid(){
   const el=$('t-grid'),R=rowsOf();el.innerHTML='';
-  if(window.gridjs){try{new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,pagination:{limit:8},
+  if(window.gridjs){try{new gridjs.Grid({columns:COLS,data:R,sort:true,search:true,autoWidth:false,pagination:{limit:8},
     language:{search:{placeholder:'Поиск ученика…'},sort:{sortAsc:'По возрастанию',sortDesc:'По убыванию'},pagination:{previous:'Назад',next:'Вперёд',navigate:(p,t)=>'Страница '+p+' из '+t,page:p=>'Страница '+p,showing:'Показаны',of:'из',to:'–',results:()=>'результатов'},loading:'Загрузка…',noRecordsFound:'Ничего не найдено',error:'Ошибка'}}).render(el);return}catch(e){el.innerHTML=''}}
   el.innerHTML='<table class="ttab"><thead><tr>'+COLS.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
