@@ -1037,7 +1037,12 @@ async function autoConnect(){
     const r=await fetch(TWORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gemini:'ping'})});
     if(!r.ok)return;
     const d=await r.json();
-    if(d&&d.ok&&!ai){ai=geminiProxy(d.model);setMode()}
+    if(!d||!d.ok||ai)return;
+    /* Пробный запрос: включаем автоподключение, только если Gemini реально отвечает через Worker. */
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+    const g=await fetch(TWORKER,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({gemini:{prompt:'Return JSON {"ok":true}'}})});
+    clearTimeout(t);
+    if(g.ok&&!ai){ai=geminiProxy(d.model);setMode()}
   }catch(e){}
 }
 async function connectKey(){
@@ -1077,7 +1082,7 @@ async function generate(ev){
 }
 function setMode(){
   const m=$('mode');m.textContent=ai?'ИИ подключён'+(ai.name?' ('+ai.name+')':''):'Демо-режим: готовые раунды';m.classList.toggle('on',!!ai);
-  const g=ai&&ai.name==='Gemini'&&!ai.proxy;$('k-off').hidden=!g;$('keyrow').querySelector('label').hidden=g;$('k-btn').hidden=g;$('keyrow').hidden=!!ai&&!g;
+  const g=ai&&ai.name==='Gemini'&&!ai.proxy;$('k-off').hidden=!g;$('keyrow').querySelector('label').hidden=g;$('k-btn').hidden=g;$('keyrow').hidden=!!ai&&!g&&!ai.proxy;
   $('g-btn').disabled=!ai;$('g-btn').textContent=ai?'Сгенерировать с ИИ':'Нужен ИИ';
 }
 function speak(){

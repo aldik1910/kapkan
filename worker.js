@@ -16,18 +16,38 @@ function cors(origin) {
 const json = (data, status, origin) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...cors(origin) } });
 
-async function pickModel(key, preferred) {
-  if (preferred) return preferred;
+async function listModels(key) {
   if (cachedModel) return cachedModel;
   const r = await fetch(GURL + 'models?pageSize=200', { headers: { 'x-goog-api-key': key } });
   if (!r.ok) throw new Error('models ' + r.status);
   const d = await r.json();
   const ok = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
-  const flash = ok.filter(n => /flash/.test(n) && !/lite|image|tts|live|audio|embed|thinking/.test(n));
+  const flash = ok.filter(n => /flash/.test(n) && !/image|tts|live|audio|embed|thinking/.test(n));
   const ver = n => parseFloat((n.match(/(\d+(\.\d+)?)/) || [0, 0])[1]);
-  const rank = l => l.sort((a, b) => ver(b) - ver(a) || (/preview|exp/.test(a) ? 1 : 0) - (/preview|exp/.test(b) ? 1 : 0));
-  cachedModel = rank(flash.filter(n => !/preview|exp/.test(n)))[0] || rank(flash)[0] || ok[0];
+  const score = n => (/preview|exp/.test(n) ? 2 : 0) + (/lite/.test(n) ? 1 : 0);
+  cachedModel = flash.sort((a, b) => score(a) - score(b) || ver(b) - ver(a));
+  if (!cachedModel.length) cachedModel = ok.slice(0, 3);
   return cachedModel;
+}
+
+async function callGemini(key, model, prompt) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const r = await fetch(GURL + 'models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+      }),
+    });
+    const text = await r.text();
+    return { status: r.status, text };
+  } catch (e) {
+    return { status: 504, text: 'timeout or network: ' + e.message };
+  } finally { clearTimeout(timer); }
 }
 
 export default {
@@ -39,24 +59,26 @@ export default {
     try { body = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400, origin); }
 
     // Gemini: { gemini: "ping" } or { gemini: { prompt } }
+    const GKEY = env.GEMINI_KEY || env.Gemini_Key || env.gemini_key;
     if (body.gemini) {
-      if (!env.GEMINI_KEY) return json({ error: 'no_key' }, 503, origin);
+      if (!GKEY) return json({ error: 'no_key' }, 503, origin);
       if (origin && !cors(origin)['Access-Control-Allow-Origin'].startsWith(origin)) return json({ error: 'forbidden' }, 403, origin);
-      let model;
-      try { model = await pickModel(env.GEMINI_KEY, env.GEMINI_MODEL); } catch (e) { return json({ error: 'upstream' }, 502, origin); }
-      if (body.gemini === 'ping') return json({ ok: true, model }, 200, origin);
+      let models;
+      try { models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : await listModels(GKEY); } catch (e) { return json({ error: 'upstream', detail: String(e.message) }, 502, origin); }
+      if (body.gemini === 'ping') return json({ ok: true, model: models[0], candidates: models.slice(0, 4) }, 200, origin);
       const prompt = String(body.gemini.prompt || '').slice(0, 30000);
       if (!prompt) return json({ error: 'missing_prompt' }, 400, origin);
-      const r = await fetch(GURL + 'models/' + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
-        }),
-      });
-      if (!r.ok) { if (r.status === 404) cachedModel = null; return json({ error: r.status === 429 ? 'rate_limited' : 'upstream' }, r.status === 429 ? 429 : 502, origin); }
-      return json(await r.json(), 200, origin);
+      const tries = [];
+      for (const model of models.slice(0, 3)) {
+        const res = await callGemini(GKEY, model, prompt);
+        if (res.status === 200) {
+          if (tries.length) { cachedModel = [model, ...models.filter(m => m !== model)]; }
+          return new Response(res.text, { status: 200, headers: { 'Content-Type': 'application/json', 'X-Model': model, ...cors(origin) } });
+        }
+        tries.push({ model, status: res.status, detail: res.text.slice(0, 200) });
+      }
+      const limited = tries.every(t => t.status === 429);
+      return json({ error: limited ? 'rate_limited' : 'upstream', tries }, limited ? 429 : 502, origin);
     }
 
     // Tavily: { query, max_results }
