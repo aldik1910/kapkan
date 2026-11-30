@@ -161,6 +161,7 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 @media(max-width:600px){.brand svg{width:52px;height:52px}.paper{padding-left:40px}.paper::before{left:26px}.txt{font-size:17px}.row{grid-template-columns:7.5em minmax(0,1fr) 4em}.sheet{padding:16px}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
 .gen{grid-template-columns:repeat(4,minmax(0,1fr))}
+.setup{grid-template-columns:1fr}
 .gen .wide{grid-column:span 2}
 .levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
 .levels button{min-height:40px;padding:4px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:14px}
@@ -344,6 +345,19 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 .pd-rest{list-style:none;padding:0;margin:0 auto 20px;max-width:520px;display:grid;gap:6px;text-align:left}
 .pd-rest li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 14px}
 @media(prefers-reduced-motion:reduce){.pd-col{animation:none;opacity:1;transform:none}.lb li.up{animation:none}.roombar .dot{animation:none}}
+.sheet-room{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:14px;background:var(--cover);color:#fff;border-radius:14px;padding:14px 16px}
+.sr-qr{background:#fff;border-radius:10px;padding:6px;line-height:0;flex:none}.sr-qr:empty{display:none}
+.sr-qr svg{width:120px;height:120px}
+.sr-txt{display:grid;gap:2px;flex:1 1 200px;font-size:14px;color:#dfe4ff}
+.sr-txt b{font:800 clamp(34px,4vw,48px)/1.05 Unbounded,sans-serif;letter-spacing:.06em;color:#fff}
+.sr-url{font-size:13px;word-break:break-all}
+.sr-acts{display:flex;flex-direction:column;gap:8px}
+.sr-acts .ghost{color:#fff;border-color:rgba(255,255,255,.45)}
+.sheet-room:fullscreen{display:grid;place-items:center;align-content:center;gap:28px;text-align:center;padding:40px}
+.sheet-room:fullscreen .sr-qr svg{width:min(52vh,420px);height:min(52vh,420px)}
+.sheet-room:fullscreen .sr-txt{font-size:22px;justify-items:center}
+.sheet-room:fullscreen .sr-txt b{font-size:clamp(60px,10vw,140px)}
+.sheet-room:fullscreen .sr-acts{flex-direction:row}
 .lv-pick{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .lv-pick h3{font-size:19px;margin-bottom:10px}
 .lv-pick-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
@@ -387,7 +401,7 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
     </div>
   </div>
   <div class="wrap setup">
-    <div>
+    <div hidden>
       <span class="lbl">Готовые раунды</span>
       <div class="chips" id="chips"></div>
     </div>
@@ -413,6 +427,18 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
         <div class="sheet-head">
           <div><span class="subj" id="r-subj"></span><h2 id="r-topic"></h2></div>
           <button class="ghost" id="tts" type="button" hidden>Озвучить</button>
+        </div>
+        <div class="sheet-room" id="sheet-room" hidden>
+          <div class="sr-qr" id="sr-qr" aria-label="QR-код для входа в урок"></div>
+          <div class="sr-txt">
+            <span>Ученики заходят по QR-коду или по коду урока</span>
+            <b id="sr-pin"></b>
+            <span class="sr-url" id="sr-url"></span>
+          </div>
+          <div class="sr-acts">
+            <button class="primary sm" id="sr-full" type="button">Показать на весь экран</button>
+            <button class="ghost sm" id="sr-panel" type="button">Рейтинг класса</button>
+          </div>
         </div>
         <div class="levels" id="levels" role="group" aria-label="Уровень поддержки"><span>Уровень:</span><button type="button" data-lv="support" aria-pressed="false">С опорой</button><button type="button" data-lv="base" aria-pressed="false">Базовый</button><button type="button" data-lv="hard" aria-pressed="false">Вызов</button></div>
         <details class="goalbox" id="goalbox" open><summary>Цель обучения и критерии оценивания</summary><div id="goal"></div></details>
@@ -1284,7 +1310,7 @@ function enterRoom(r,ver){
 const inRoomRound=()=>!!(me&&round&&round.room===me.ver);
 /* Во время урока ученик решает только раунд учителя: выбор тем и генератор скрыты. */
 function lockUI(){
-  const on=!!me;$('gen').closest('.setup').hidden=on;$('room-lock').hidden=!on;$('b-again').hidden=on;
+  const on=!!me;if(typeof drawSheetRoom==='function')drawSheetRoom();$('gen').closest('.setup').hidden=on;$('room-lock').hidden=!on;$('b-again').hidden=on;
   if(on)$('room-lock').innerHTML='<b>'+(inRoomRound()?'Тема урока: «'+esc(round.topic)+'»':'Ждём раунд от учителя')+'</b><span>Тему выбирает учитель. Когда он запустит следующий раунд, он откроется у тебя сам.</span>';
 }
 const roomLocked=()=>{if(!me)return false;toast('Во время урока тему выбирает учитель');return true};
@@ -1352,7 +1378,8 @@ function drawLiveStart(){
   $('lv-cur').textContent=round?round.topic:'';
   if($('lp-demo')){$('lp-demo').value=round&&round.source==='demo'?round.id:'';
     if(!lpBusy)$('lp-note').textContent=round?'Выбран раунд «'+round.topic+'»'+(round.grade?', '+round.grade:'')+'.'+(!$('lv-room').hidden&&live.round&&!live.demo&&round.src&&teacherRound().text!==live.round.text?' Нажмите «Следующий раунд для класса», чтобы отправить его ученикам.':''):''}
-  if(!$('lv-room').hidden&&live.round)drawLive()}
+  if(!$('lv-room').hidden&&live.round)drawLive();
+  if(typeof drawSheetRoom==='function')drawSheetRoom()}
 /* Выбор темы прямо в панели учителя: готовый раунд или генерация с ИИ через основную форму. */
 let lpBusy=false;
 function lpTopics(){const dl=$('lp-topics');dl.innerHTML='';(SUBJ_TOPICS[$('lp-subj').value]||[]).forEach(t=>{const o=document.createElement('option');o.value=t;dl.appendChild(o)});
@@ -1386,16 +1413,32 @@ async function startLesson(){
   }catch(e){$('lv-msg').textContent=roomMsg(e)}
   $('lv-go').disabled=false;
 }
+function qrSvg(url){if(!window.qrcode)return '';try{const g=qrcode(0,'M');g.addData(url);g.make();return g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+const joinUrl=()=>location.origin+location.pathname+'#join='+(tr?tr.code:'');
+/* Карточка урока прямо над текстом раунда: код и QR для учеников. */
+function drawSheetRoom(){
+  const box=$('sheet-room');if(!box)return;
+  const on=!!(tr&&!live.demo&&!me&&live.round&&round&&round.src&&teacherRound().text===live.round.text);
+  box.hidden=!on;if(!on)return;
+  $('sr-pin').textContent=pinFmt(tr.code);$('sr-url').textContent=location.host+location.pathname+' → «Войти в урок»';
+  const u=joinUrl();if(box.dataset.u!==u||!$('sr-qr').innerHTML){$('sr-qr').innerHTML=qrSvg(u);box.dataset.u=u}
+}
+/* После создания раунда с ИИ урок запускается сам: новый урок или следующий раунд в текущем. */
+async function afterGenerate(){
+  if(me)return;
+  if(live.demo){stopDemo();endLocal()}
+  if(tr)await nextRound();else await startLesson();
+  drawSheetRoom();
+}
 function showRoom(){
   $('lv-start').hidden=true;$('lv-room').hidden=false;
   const demo=live.demo,url=location.origin+location.pathname+'#join='+(tr?tr.code:'');
   $('lv-pin').textContent=demo?'ДЕМО':pinFmt(tr.code);
   $('lv-join-l').textContent=demo?'Виртуальный класс':'Код урока';
   $('lv-url').textContent=demo?'Ученики здесь ненастоящие: так выглядит урок на 20 человек.':'Войти: '+location.host+location.pathname+' → «Войти в урок»';
-  const q=$('lv-qr');q.innerHTML='';
-  if(!demo&&window.qrcode){try{const g=qrcode(0,'M');g.addData(url);g.make();q.innerHTML=g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
+  $('lv-qr').innerHTML=demo?'':qrSvg(url);
   $('lv-end').textContent=demo?'Закончить демо':'Завершить урок';
-  drawLive();
+  drawLive();drawSheetRoom();
 }
 async function livePoll(){
   clearTimeout(pollT);if(!tr||live.demo)return;
@@ -1519,7 +1562,7 @@ function archive(){
 async function nextRound(){
   if(!tr)return;const src=teacherRound();$('lv-next').disabled=true;
   try{const n=archive();await roomCall({op:'set_round',code:tr.code,token:tr.token,round:src});live.round=src;live.players.forEach(p=>p.data=null);liveSel=null;
-    toast('Классу отправлен раунд «'+src.topic+'»'+(n?'. Итоги прошлого раунда сохранены во вкладке «Коды учеников»':''),true);livePoll()}
+    toast('Классу отправлен раунд «'+src.topic+'»'+(n?'. Итоги прошлого раунда сохранены во вкладке «Коды учеников»':''),true);drawLiveStart();livePoll()}
   catch(e){toast(roomMsg(e))}
   $('lv-next').disabled=false;
 }
@@ -1536,7 +1579,7 @@ async function endLesson(){
 function endLocal(){
   clearTimeout(pollT);tr=null;store(TRKEY,null);live={players:[],round:null,ver:0,open:true,demo:false,err:0};liveSel=null;
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  $('lv-room').hidden=true;$('lv-start').hidden=false;$('lv-end').textContent='Завершить урок';drawLiveStart();
+  $('lv-room').hidden=true;$('lv-start').hidden=false;$('lv-end').textContent='Завершить урок';drawLiveStart();drawSheetRoom();
 }
 async function kick(sid){
   try{await roomCall({op:'kick',code:tr.code,token:tr.token,sid});live.players=live.players.filter(p=>p.sid!==sid);liveSel=null;drawLive()}catch(e){toast(roomMsg(e))}
@@ -1594,7 +1637,6 @@ function tour(){
   const S=(el,title,description,side)=>({element:el,popover:{title,description,side:side||'bottom',align:'start'}});
   dj.driver({showProgress:true,smoothScroll:true,allowClose:true,nextBtnText:'Далее →',prevBtnText:'← Назад',doneBtnText:'Готово',progressText:'{{current}} из {{total}}',steps:[
     {popover:{title:'Капкан за минуту',description:'ИИ объясняет тему и специально прячет в объяснении ошибки. Ученик находит их и объясняет. ИИ не решает за ученика, а тренирует его критическое мышление.'}},
-    S('#chips','Готовые раунды','Раунды по физике, биологии и математике проверены вручную. Работают даже без ИИ.'),
     S('#gen','Генератор на ИИ','Любой предмет, класс и тема. Учитель может вставить цель обучения из своего КТП, и ИИ подстроит текст и задания под неё.'),
     S('#levels','Дифференциация','Три уровня: «С опорой», «Базовый», «Вызов». Цель одна, а поддержка разная.'),
     S('#goalbox','Цель и дескрипторы','Ученик заранее знает, за что получит баллы: найти 3 + объяснить 4 + применить 3 = 10.'),
@@ -1797,7 +1839,8 @@ async function generate(ev){
     }
     if(best&&(!r||score(best)>score(r)))r=best;
     if(!r)throw last||new Error('no_round');
-    start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'.';
+    start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'. Код урока для учеников — над текстом.';
+    afterGenerate();
     if(!(ev&&ev.stay))$('txt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     if(e&&e.code==='unknown_topic')unknownTopic(topic,subj,e);
@@ -1891,6 +1934,8 @@ function updateTopics(){
 }
 $('g-subj').addEventListener('change',updateTopics);
 updateTopics();
+$('sr-full').addEventListener('click',()=>{const el=$('sheet-room');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})});
+$('sr-panel').addEventListener('click',()=>{setTab('live');$('lv-room').scrollIntoView({behavior:calm()?'auto':'smooth'})});
 $('lp-demo').addEventListener('change',e=>{const d=DEMO.find(x=>x.id===e.target.value);if(d)start(demo(d))});
 $('lp-subj').addEventListener('change',()=>{$('lp-topic').value='';lpTopics()});
 $('lp-go').addEventListener('click',lpGenerate);
