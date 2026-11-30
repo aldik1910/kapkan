@@ -282,7 +282,7 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 .lv-room{margin-top:18px}
 .lv-pinbox{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:20px;align-items:center;background:var(--cover);color:#fff;border-radius:18px;padding:20px 24px}
 .lv-lbl{display:block;font-size:13px;color:#c9d0ff;text-transform:uppercase;letter-spacing:.08em}
-.lv-pin b{display:block;font:800 clamp(44px,6vw,76px)/1.05 Unbounded,sans-serif;letter-spacing:.06em;margin:4px 0}
+.lv-pin b{display:block;white-space:nowrap;font:800 clamp(44px,6vw,76px)/1.05 Unbounded,sans-serif;letter-spacing:.06em;margin:4px 0}
 .lv-url{font-size:14px;color:#dfe4ff;word-break:break-all}
 .lv-qr{background:#fff;border-radius:12px;padding:8px;line-height:0}.lv-qr:empty{display:none}
 .lv-qr svg{width:170px;height:170px}
@@ -1494,6 +1494,7 @@ function pgBar(d,N){
 }
 function drawLive(){
   if($('lv-room').hidden)return;
+  if(tr&&!live.demo&&!$('lv-qr').innerHTML)$('lv-qr').innerHTML=qrSvg(joinUrl());
   const T=liveTraps(),R=rankRows(),P=live.players,done=P.filter(p=>p.data&&p.data.st==='done'),playing=P.filter(p=>p.data&&p.data.st!=='done');
   $('lv-topic').textContent=live.round?live.round.topic+(live.round.grade?' · '+live.round.grade:''):'—';
   $('lv-count').textContent=P.length+' '+plural(P.length,'ученик','ученика','учеников')+' в уроке';
