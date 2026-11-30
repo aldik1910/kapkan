@@ -344,6 +344,15 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 .pd-rest{list-style:none;padding:0;margin:0 auto 20px;max-width:520px;display:grid;gap:6px;text-align:left}
 .pd-rest li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 14px}
 @media(prefers-reduced-motion:reduce){.pd-col{animation:none;opacity:1;transform:none}.lb li.up{animation:none}.roombar .dot{animation:none}}
+.lv-pick{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lv-pick h3{font-size:19px;margin-bottom:10px}
+.lv-pick-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
+.lv-pick-grid label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.lv-pick-grid select,.lv-pick-grid input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-height:44px;width:100%}
+.lv-pick-grid label:first-child{grid-column:1/-1;max-width:420px}
+.lv-or{grid-column:1/-1;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.lv-pick .note-d{margin-top:10px}
+@media(max-width:900px){.lv-pick-grid{grid-template-columns:1fr 1fr}.lp-wide,#lp-go{grid-column:1/-1}}
 .room-lock{margin-top:24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px 18px;font-size:16px;color:#fff}
 .room-lock b{display:block;font:700 18px/1.3 Unbounded,sans-serif;margin-bottom:4px}
 .room-lock span{color:#dfe4ff}
@@ -503,11 +512,24 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
       </div>
 
       <div id="t-live" role="tabpanel" aria-labelledby="tab-live">
+        <div class="lv-pick" id="lv-pick">
+          <h3>Тема урока</h3>
+          <div class="lv-pick-grid">
+            <label for="lp-demo">Готовый раунд<select id="lp-demo"></select></label>
+            <span class="lv-or">или своя тема с ИИ</span>
+            <label for="lp-subj">Предмет<select id="lp-subj"></select></label>
+            <label for="lp-grade">Класс<select id="lp-grade"></select></label>
+            <label for="lp-topic" class="lp-wide">Тема<input id="lp-topic" list="lp-topics" autocomplete="off"></label>
+            <button class="primary" id="lp-go" type="button">Создать раунд с ИИ</button>
+            <datalist id="lp-topics"></datalist>
+          </div>
+          <p class="note-d" id="lp-note"></p>
+        </div>
         <div class="lv-start" id="lv-start">
           <div>
             <h3>Урок по раунду «<span id="lv-cur"></span>»</h3>
             <ol class="lv-how">
-              <li>Выберите готовый раунд или создайте свой с ИИ вверху страницы.</li>
+              <li>Выберите тему урока выше: готовый раунд или свою тему с ИИ.</li>
               <li>Нажмите «Начать урок» и покажите код на проекторе.</li>
               <li>Ученики открывают Капкан, нажимают «Войти в урок» и вводят код или сканируют QR.</li>
             </ol>
@@ -1326,7 +1348,34 @@ function setTab(t){
   $('t-live').hidden=!live_;$('t-codes-pane').hidden=live_;
   if(!live_)drawTeacher();
 }
-function drawLiveStart(){$('lv-cur').textContent=round?round.topic:'';if(!$('lv-room').hidden&&live.round)drawLive()}
+function drawLiveStart(){
+  $('lv-cur').textContent=round?round.topic:'';
+  if($('lp-demo')){$('lp-demo').value=round&&round.source==='demo'?round.id:'';
+    if(!lpBusy)$('lp-note').textContent=round?'Выбран раунд «'+round.topic+'»'+(round.grade?', '+round.grade:'')+'.'+(!$('lv-room').hidden&&live.round&&!live.demo&&round.src&&teacherRound().text!==live.round.text?' Нажмите «Следующий раунд для класса», чтобы отправить его ученикам.':''):''}
+  if(!$('lv-room').hidden&&live.round)drawLive()}
+/* Выбор темы прямо в панели учителя: готовый раунд или генерация с ИИ через основную форму. */
+let lpBusy=false;
+function lpTopics(){const dl=$('lp-topics');dl.innerHTML='';(SUBJ_TOPICS[$('lp-subj').value]||[]).forEach(t=>{const o=document.createElement('option');o.value=t;dl.appendChild(o)});
+  $('lp-topic').placeholder='Например: '+((SUBJ_TOPICS[$('lp-subj').value]||['тема урока'])[0])}
+function lpInit(){
+  $('lp-demo').innerHTML='<option value="">— выбрать —</option>'+DEMO.map(d=>'<option value="'+d.id+'">'+esc(d.subject+': '+d.topic+' · '+d.grade)+'</option>').join('');
+  $('lp-subj').innerHTML=$('g-subj').innerHTML;$('lp-grade').innerHTML=$('g-grade').innerHTML;$('lp-grade').value=$('g-grade').value;
+  lpTopics();lpMode();drawLiveStart();
+}
+function lpMode(){$('lp-go').disabled=!ai||lpBusy;$('lp-go').textContent=lpBusy?'Создаю…':ai?'Создать раунд с ИИ':'Нужен ИИ'}
+async function lpGenerate(){
+  const topic=$('lp-topic').value.trim();
+  if(topic.length<2){$('lp-note').textContent='Впиши тему урока.';$('lp-topic').focus();return}
+  if(!ai||lpBusy)return;
+  $('g-subj').value=$('lp-subj').value;updateTopics();$('g-grade').value=$('lp-grade').value;$('g-topic').value=topic;
+  lpBusy=true;lpMode();
+  const ob=new MutationObserver(()=>{$('lp-note').textContent=$('g-note').textContent});ob.observe($('g-note'),{childList:true,characterData:true,subtree:true});
+  const before=round;
+  try{await generate({preventDefault(){},stay:true})}finally{ob.disconnect();lpBusy=false;lpMode()}
+  if(round!==before){drawLiveStart();toast('Раунд «'+round.topic+'» готов',true)}
+  else{$('lp-note').innerHTML=$('g-note').innerHTML;
+    $('lp-note').querySelectorAll('button[data-topic]').forEach(b=>b.addEventListener('click',()=>{$('lp-topic').value=b.dataset.topic;$('lp-topic').focus()}))}
+}
 async function startLesson(){
   stopDemo();$('lv-go').disabled=true;$('lv-msg').textContent='Создаю урок…';
   try{
@@ -1749,7 +1798,7 @@ async function generate(ev){
     if(best&&(!r||score(best)>score(r)))r=best;
     if(!r)throw last||new Error('no_round');
     start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'.';
-    $('txt').scrollIntoView({behavior:'smooth',block:'center'});
+    if(!(ev&&ev.stay))$('txt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     if(e&&e.code==='unknown_topic')unknownTopic(topic,subj,e);
     else{$('g-note').textContent=e&&e.code==='rate_limited'?'ИИ сейчас перегружен запросами. Подожди минуту и попробуй снова.':'Не получилось создать раунд. Попробуй ещё раз или другую тему.';if(e&&e.code)aiError(e)}
@@ -1766,6 +1815,7 @@ $('g-note').addEventListener('click',ev=>{const b=ev.target.closest('button[data
 function setMode(){
   const m=$('mode');m.textContent=ai?'ИИ подключён'+(ai.name?' ('+ai.name+')':''):'Демо-режим: готовые раунды';m.classList.toggle('on',!!ai);
   $('g-btn').disabled=!ai;$('g-btn').textContent=ai?'Сгенерировать с ИИ':'Нужен ИИ';
+  if($('lp-go')&&typeof lpMode==='function')lpMode();
 }
 function speak(){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(round.text);u.lang={ru:'ru-RU',kk:'kk-KZ',en:'en-US'}[round.lang||'ru'];speechSynthesis.speak(u)}catch(e){}
@@ -1841,6 +1891,11 @@ function updateTopics(){
 }
 $('g-subj').addEventListener('change',updateTopics);
 updateTopics();
+$('lp-demo').addEventListener('change',e=>{const d=DEMO.find(x=>x.id===e.target.value);if(d)start(demo(d))});
+$('lp-subj').addEventListener('change',()=>{$('lp-topic').value='';lpTopics()});
+$('lp-go').addEventListener('click',lpGenerate);
+$('lp-topic').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lpGenerate()}});
+lpInit();
 $('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';store(TKEY,t);setTheme(t);redraw()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!read(TKEY)){setTheme('');redraw()}});
 /* Библиотеки грузятся с CDN отложенно: когда они готовы, перерисовываем графики, формулы и таблицу. */
