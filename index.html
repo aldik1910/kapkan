@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Капкан — ИИ, который ошибается специально</title>
 <meta name="description" content="Капкан — тренажёр критического мышления: ИИ объясняет школьную тему и прячет в объяснении ошибки, а ученик находит их и объясняет.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 72 72%22%3E%3Crect x=%222%22 y=%222%22 width=%2268%22 height=%2268%22 rx=%2216%22 fill=%22%231f2fa0%22/%3E%3Cpath d=%22M14 44 L22 30 L28 40 L36 24 L44 40 L50 30 L58 44%22 fill=%22none%22 stroke=%22%23ff6c64%22 stroke-width=%225%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2236%22 cy=%2252%22 r=%225%22 fill=%22%23ffe24a%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 72 72%22%3E%3Crect x=%222%22 y=%222%22 width=%2268%22 height=%2268%22 rx=%2218%22 fill=%22%23ffe24a%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%2217%22 fill=%22%23fff%22 stroke=%22%23141a33%22 stroke-width=%225%22/%3E%3Cpath d=%22M19 30 L22.5 24 L26 30 L29.5 24 L33 30 L36.5 24 L40 30%22 fill=%22none%22 stroke=%22%23cf2e2a%22 stroke-width=%223.5%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 32 L22.5 38 L26 32 L29.5 38 L33 32 L36.5 38 L40 32%22 fill=%22none%22 stroke=%22%23cf2e2a%22 stroke-width=%223.5%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M43 43 L58 58%22 stroke=%22%23141a33%22 stroke-width=%228%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -285,7 +285,8 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 .lv-pin b{display:block;font:800 clamp(44px,6vw,76px)/1.05 Unbounded,sans-serif;letter-spacing:.06em;margin:4px 0}
 .lv-url{font-size:14px;color:#dfe4ff;word-break:break-all}
 .lv-qr{background:#fff;border-radius:12px;padding:8px;line-height:0}.lv-qr:empty{display:none}
-.lv-qr svg{width:132px;height:132px}
+.lv-qr svg{width:170px;height:170px}
+.lv-room:fullscreen .lv-qr svg{width:min(40vh,360px);height:min(40vh,360px)}
 .lv-meta b{display:block;font:700 20px/1.2 Unbounded,sans-serif;margin:4px 0 8px}
 .lv-count{display:inline-block;background:var(--hl);color:#141a33;border-radius:99px;padding:3px 12px;font-weight:700;font-size:15px}
 .lv-net{display:block;margin-top:8px;font-size:13px;color:#ffd0cd}
@@ -345,19 +346,19 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 .pd-rest{list-style:none;padding:0;margin:0 auto 20px;max-width:520px;display:grid;gap:6px;text-align:left}
 .pd-rest li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 14px}
 @media(prefers-reduced-motion:reduce){.pd-col{animation:none;opacity:1;transform:none}.lb li.up{animation:none}.roombar .dot{animation:none}}
-.sheet-room{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:14px;background:var(--cover);color:#fff;border-radius:14px;padding:14px 16px}
-.sr-qr{background:#fff;border-radius:10px;padding:6px;line-height:0;flex:none}.sr-qr:empty{display:none}
-.sr-qr svg{width:120px;height:120px}
-.sr-txt{display:grid;gap:2px;flex:1 1 200px;font-size:14px;color:#dfe4ff}
-.sr-txt b{font:800 clamp(34px,4vw,48px)/1.05 Unbounded,sans-serif;letter-spacing:.06em;color:#fff}
-.sr-url{font-size:13px;word-break:break-all}
-.sr-acts{display:flex;flex-direction:column;gap:8px}
-.sr-acts .ghost{color:#fff;border-color:rgba(255,255,255,.45)}
-.sheet-room:fullscreen{display:grid;place-items:center;align-content:center;gap:28px;text-align:center;padding:40px}
-.sheet-room:fullscreen .sr-qr svg{width:min(52vh,420px);height:min(52vh,420px)}
-.sheet-room:fullscreen .sr-txt{font-size:22px;justify-items:center}
-.sheet-room:fullscreen .sr-txt b{font-size:clamp(60px,10vw,140px)}
-.sheet-room:fullscreen .sr-acts{flex-direction:row}
+.study{margin-top:14px;border:2px solid var(--miss);border-radius:14px;padding:16px 18px;background:color-mix(in srgb,var(--miss) 6%,var(--paper))}
+.sd-step{display:inline-block;font:700 12px/1 Unbounded,sans-serif;color:#fff;background:var(--miss);border-radius:99px;padding:5px 10px;letter-spacing:.04em}
+.study h3{font-size:22px;margin:10px 0 8px}
+.sd-sum{margin:0;font-size:17px;line-height:1.7}
+.sd-pts{margin:12px 0 0;padding-left:20px}.sd-pts li{margin:4px 0}
+.study h4{margin:16px 0 8px;font-size:16px}
+.sd-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.sd-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sd-vid ul,.sd-src ul{margin:8px 0 0;padding-left:20px;font-size:15px}.sd-vid li,.sd-src li{margin:3px 0}
+.study a{color:var(--miss);text-underline-offset:3px;overflow-wrap:anywhere}
+.study .acts{margin-top:16px}
+.sd-note{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.sheet.studying .warn,.sheet.studying .paper,.sheet.studying .how{display:none}
 .lv-pick{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .lv-pick h3{font-size:19px;margin-bottom:10px}
 .lv-pick-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
@@ -383,7 +384,7 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 <header class="cover band">
   <div class="wrap top">
     <div class="brand">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="2" y="2" width="68" height="68" rx="16" fill="#fff"/><path d="M14 44 L22 30 L28 40 L36 24 L44 40 L50 30 L58 44" fill="none" stroke="#cf2e2a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 48 Q36 60 60 48" fill="none" stroke="#1f2fa0" stroke-width="4.5" stroke-linecap="round"/><circle cx="36" cy="52" r="4" fill="#ffe24a" stroke="#1f2fa0" stroke-width="2"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="2" y="2" width="68" height="68" rx="18" fill="#ffe24a"/><circle cx="30" cy="30" r="17" fill="#fff" stroke="#141a33" stroke-width="5"/><path d="M19 30 L22.5 24 L26 30 L29.5 24 L33 30 L36.5 24 L40 30" fill="none" stroke="#cf2e2a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 32 L22.5 38 L26 32 L29.5 38 L33 32 L36.5 38 L40 32" fill="none" stroke="#cf2e2a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M43 43 L58 58" stroke="#141a33" stroke-width="8" stroke-linecap="round"/></svg>
       <div>
         <h1>Капкан</h1>
         <p class="lead">ИИ объясняет тему и прячет в объяснении ошибки. Найди каждую и объясни своими словами, почему это ошибка.</p>
@@ -428,20 +429,18 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
           <div><span class="subj" id="r-subj"></span><h2 id="r-topic"></h2></div>
           <button class="ghost" id="tts" type="button" hidden>Озвучить</button>
         </div>
-        <div class="sheet-room" id="sheet-room" hidden>
-          <div class="sr-qr" id="sr-qr" aria-label="QR-код для входа в урок"></div>
-          <div class="sr-txt">
-            <span>Ученики заходят по QR-коду или по коду урока</span>
-            <b id="sr-pin"></b>
-            <span class="sr-url" id="sr-url"></span>
-          </div>
-          <div class="sr-acts">
-            <button class="primary sm" id="sr-full" type="button">Показать на весь экран</button>
-            <button class="ghost sm" id="sr-panel" type="button">Рейтинг класса</button>
-          </div>
-        </div>
         <div class="levels" id="levels" role="group" aria-label="Уровень поддержки"><span>Уровень:</span><button type="button" data-lv="support" aria-pressed="false">С опорой</button><button type="button" data-lv="base" aria-pressed="false">Базовый</button><button type="button" data-lv="hard" aria-pressed="false">Вызов</button></div>
         <details class="goalbox" id="goalbox" open><summary>Цель обучения и критерии оценивания</summary><div id="goal"></div></details>
+        <section class="study" id="study" hidden aria-labelledby="sd-h">
+          <span class="sd-step">Шаг 1 из 2</span>
+          <h3 id="sd-h">Изучи тему</h3>
+          <p class="sd-sum" id="sd-sum"></p>
+          <ul class="sd-pts" id="sd-pts"></ul>
+          <div class="sd-vid" id="sd-vid"></div>
+          <div class="sd-src" id="sd-src"></div>
+          <div class="acts"><button class="primary" id="sd-go" type="button">Я изучил тему — к заданию</button></div>
+          <p class="sd-note">Шаг 2: ИИ ещё раз объяснит тему, но спрячет в объяснении ошибки. Найди их и объясни, почему это ошибки.</p>
+        </section>
         <p class="warn"><i></i>Учебный текст: в нём специально спрятаны ошибки. Правильная версия откроется в конце раунда.</p>
         <div class="paper"><p class="txt" id="txt"></p></div>
         <p class="how">Выдели подозрительный фрагмент или нажми на предложение, чтобы выбрать его целиком.</p>
@@ -669,7 +668,7 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
 <header class="cover band a-hero">
   <div class="wrap top">
     <div class="brand">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="2" y="2" width="68" height="68" rx="16" fill="#fff"/><path d="M14 44 L22 30 L28 40 L36 24 L44 40 L50 30 L58 44" fill="none" stroke="#cf2e2a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 48 Q36 60 60 48" fill="none" stroke="#1f2fa0" stroke-width="4.5" stroke-linecap="round"/><circle cx="36" cy="52" r="4" fill="#ffe24a" stroke="#1f2fa0" stroke-width="2"/></svg>
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="2" y="2" width="68" height="68" rx="18" fill="#ffe24a"/><circle cx="30" cy="30" r="17" fill="#fff" stroke="#141a33" stroke-width="5"/><path d="M19 30 L22.5 24 L26 30 L29.5 24 L33 30 L36.5 24 L40 30" fill="none" stroke="#cf2e2a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 32 L22.5 38 L26 32 L29.5 38 L33 32 L36.5 38 L40 32" fill="none" stroke="#cf2e2a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M43 43 L58 58" stroke="#141a33" stroke-width="8" stroke-linecap="round"/></svg>
       <b class="a-brand">Капкан</b>
     </div>
     <a class="btn ghost light" href="#">← К тренажёру</a>
@@ -863,16 +862,38 @@ function prep(r){
 function start(r){
   const src=clone(r);
   round=prep(r);round.src=src;round.help={zone:0,aid:0};round.t0=Date.now();round.t1=0;round.missLog=[];round.task=null;round.taskPts=0;round.taskTries=0;round.taskAided=false;round.extraDone=false;round.halluc=0;
-  sel=null;phase='traps';log=[];lastTrap=null;misses=0;
+  sel=null;phase=round.study&&round.study.summary&&!r.studied?'study':'traps';log=[];lastTrap=null;misses=0;
   $('r-subj').textContent=round.subject+(round.grade?' · '+round.grade:'');$('r-topic').textContent=round.topic;
   $('res').hidden=true;$('ex').value='';
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.id===round.id)));
   drawLevels();drawGoal();setPanel();
   $('goalbox').open=level==='support'||innerWidth>700;
-  addLog('info','Раунд начался',level==='hard'?'Сколько ловушек в тексте, не скажем. Найди все и объясни каждую.':'В тексте спрятано ловушек: '+round.traps.length+'. Выдели фрагмент и объясни, что не так.');
+  if(phase==='study')addLog('info','Шаг 1: изучи тему','Прочитай конспект и посмотри видео. Потом нажми «Я изучил тему» — откроется текст с ловушками.');
+  else addLog('info','Раунд начался',level==='hard'?'Сколько ловушек в тексте, не скажем. Найди все и объясни каждую.':'В тексте спрятано ловушек: '+round.traps.length+'. Выдели фрагмент и объясни, что не так.');
   if(level==='support'&&round.terms.length)addLog('aid','Опорные понятия рядом','Они в рамке «Цель обучения» над текстом. Пользуйся ими, когда объясняешь.');
-  render();status();
+  drawStudy();render();status();
   if(typeof drawLiveStart==='function'&&$('lv-cur'))drawLiveStart();
+}
+/* Шаг 1 для ИИ-раундов: конспект по материалам из интернета, видео с YouTube и источники. */
+function drawStudy(){
+  const on=phase==='study',S=round.study||{};
+  $('study').hidden=!on;document.querySelector('.sheet').classList.toggle('studying',on);
+  if(!on){$('sd-vid').innerHTML='';return}
+  $('sd-sum').innerHTML=tex(S.summary||'');
+  const P=Array.isArray(S.points)?S.points:[];$('sd-pts').innerHTML=P.map(x=>'<li>'+tex(x)+'</li>').join('');$('sd-pts').hidden=!P.length;
+  const V=(Array.isArray(S.videos)?S.videos:[]).filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(v.id));
+  $('sd-vid').innerHTML='<h4>Видео по теме</h4>'+(V.length?
+    '<div class="sd-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+V[0].id+'" title="'+esc(V[0].t||'Видео')+'" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
+    '<ul>'+V.map(v=>'<li><a href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">'+esc(v.t||'Видео на YouTube')+'</a></li>').join('')+'</ul>':
+    '<p><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(round.topic+' '+(round.subject||'')+' урок')+'" target="_blank" rel="noopener">Найти видео «'+esc(round.topic)+'» на YouTube</a></p>');
+  const Src=(Array.isArray(S.sources)?S.sources:[]).filter(x=>x&&/^https:\/\//.test(x.u));
+  $('sd-src').innerHTML=Src.length?'<h4>Источники из интернета</h4><ul>'+Src.map(x=>'<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t||x.u)+'</a></li>').join('')+'</ul>':'';
+}
+function endStudy(){
+  if(phase!=='study')return;
+  phase='traps';round.t0=Date.now();round.src.studied=true;drawStudy();render();setPanel();status(true);
+  addLog('info','Шаг 2: найди ловушки',level==='hard'?'Сколько ловушек в тексте, не скажем. Найди все и объясни каждую.':'В тексте спрятано ловушек: '+round.traps.length+'. Выдели фрагмент и объясни, что не так.');
+  $('txt').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});
 }
 function restart(lv){if(lv){level=lv;store(LKEY,lv);toast('Уровень «'+LV[lv]+'»: раунд начат заново')}start(clone(round.src))}
 function drawLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===level)))}
@@ -905,11 +926,12 @@ function marks(){
 }
 function status(pop){
   const f=round.traps.filter(t=>t.found).length;
-  if(phase==='task'){$('cnt').textContent='Этап 2';$('cnt-l').textContent='задание на применение'}
+  if(phase==='study'){$('cnt').textContent='Шаг 1';$('cnt-l').textContent='изучи тему'}
+  else if(phase==='task'){$('cnt').textContent='Этап 2';$('cnt-l').textContent='задание на применение'}
   else{$('cnt').textContent=level==='hard'&&phase==='traps'?String(f):f+' из '+round.traps.length;$('cnt-l').textContent='ловушек поймано'}
   $('pts').textContent=(phase==='end'?marks().final:marks().raw)+' / 10';
   if(pop)['cnt','pts'].forEach(id=>{$(id).classList.remove('pop');void $(id).offsetWidth;$(id).classList.add('pop')});
-  const off=phase==='end'||busy;
+  const off=phase==='end'||phase==='study'||busy;
   ['b-check','b-help','b-give'].forEach(id=>$(id).disabled=off);
   $('b-real').disabled=off||phase!=='traps';
   roomPush();
@@ -928,7 +950,7 @@ function setQuote(){
   const q=$('quote');q.classList.remove('task','has');
   if(phase==='task'&&round.task){q.innerHTML='<b>'+esc(round.task.title)+'</b>'+tex(round.task.q);q.classList.add('has','task');return}
   if(sel&&phase==='traps'){q.textContent='«'+round.text.slice(sel.s,sel.e)+'»';q.classList.add('has')}
-  else q.textContent=phase==='end'?'Раунд завершён. Итоги ниже.':'Ничего не выделено';
+  else q.textContent=phase==='end'?'Раунд завершён. Итоги ниже.':phase==='study'?'Сначала изучи тему, потом ищи ловушки.':'Ничего не выделено';
 }
 function addLog(kind,title,text,q){log.unshift({kind,title,text,q});drawLog()}
 function drawLog(){$('log').innerHTML=log.map(l=>'<li class="'+l.kind+'"><span class="t">'+esc(l.title)+'</span>'+tex(l.text||'')+(l.q?'<span class="q">'+esc(plain(l.q))+'</span>':'')+'</li>').join('')}
@@ -1343,7 +1365,7 @@ function newVer(v){
 }
 function snap(){
   const m=marks();
-  return {st:phase==='end'?'done':phase==='task'?'task':'play',l:level,k:round.traps.filter(t=>t.found).length,N:round.traps.length,
+  return {st:phase==='end'?'done':phase==='task'?'task':phase==='study'?'study':'play',l:level,k:round.traps.filter(t=>t.found).length,N:round.traps.length,
     r:m.raw,f:phase==='end'?m.final:null,d:[m.d1,m.d2,m.d3].map(x=>Math.round(x*10)/10),h:[round.help.zone,round.help.aid],tp:round.taskPts||0,tt:round.task?1:0,
     tr:round.traps.map(t=>[t.found?1:0,t.tries,t.zoned?1:0,t.aided?1:0,String(t.lastEx||'').slice(0,240)]),
     ms:(round.missLog||[]).slice(-12),hl:round.halluc||0,x:round.extraDone?1:0,t0:round.t0,t1:round.t1||0};
@@ -1368,7 +1390,7 @@ async function resumeRoom(){
 /* --- Учитель --- */
 let tr=null;try{tr=JSON.parse(read(TRKEY)||'null')}catch(e){tr=null}
 let live={players:[],round:null,ver:0,open:true,demo:false,err:0},pollT=null,liveSel=null,prevRank=new Map(),trapCache={ver:-1,key:'',traps:[]};
-function teacherRound(){const s=clone(round.src);delete s.room;return s}
+function teacherRound(){const s=clone(round.src);delete s.room;delete s.studied;return s}
 function setTab(t){
   const live_=t==='live';$('tab-live').setAttribute('aria-selected',String(live_));$('tab-codes').setAttribute('aria-selected',String(!live_));
   $('t-live').hidden=!live_;$('t-codes-pane').hidden=live_;
@@ -1415,20 +1437,13 @@ async function startLesson(){
 }
 function qrSvg(url){if(!window.qrcode)return '';try{const g=qrcode(0,'M');g.addData(url);g.make();return g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 const joinUrl=()=>location.origin+location.pathname+'#join='+(tr?tr.code:'');
-/* Карточка урока прямо над текстом раунда: код и QR для учеников. */
-function drawSheetRoom(){
-  const box=$('sheet-room');if(!box)return;
-  const on=!!(tr&&!live.demo&&!me&&live.round&&round&&round.src&&teacherRound().text===live.round.text);
-  box.hidden=!on;if(!on)return;
-  $('sr-pin').textContent=pinFmt(tr.code);$('sr-url').textContent=location.host+location.pathname+' → «Войти в урок»';
-  const u=joinUrl();if(box.dataset.u!==u||!$('sr-qr').innerHTML){$('sr-qr').innerHTML=qrSvg(u);box.dataset.u=u}
-}
-/* После создания раунда с ИИ урок запускается сам: новый урок или следующий раунд в текущем. */
+function drawSheetRoom(){}
+/* Раунд создан в панели учителя: урок запускается сам (новый урок или следующий раунд в текущем). */
 async function afterGenerate(){
   if(me)return;
   if(live.demo){stopDemo();endLocal()}
   if(tr)await nextRound();else await startLesson();
-  drawSheetRoom();
+  $('lv-room').scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});
 }
 function showRoom(){
   $('lv-start').hidden=true;$('lv-room').hidden=false;
@@ -1468,11 +1483,12 @@ function stLabel(d){
   if(!d)return ['wait','ждёт начала'];
   if(d.st==='done')return ['ok','готово за '+mmss(d.t1-d.t0)];
   if(d.st==='task')return ['','этап 2: задание'];
+  if(d.st==='study')return ['','изучает тему'];
   return ['','ищет ловушки · '+d.k+' из '+d.N];
 }
 function pgBar(d,N){
   let h='';const n=d?d.N:N;
-  for(let i=0;i<n;i++){const t=d&&d.tr&&d.tr[i];const c=t&&t[0]?'ok':d&&d.st!=='play'?'no':'';h+='<i class="'+c+'"></i>'}
+  for(let i=0;i<n;i++){const t=d&&d.tr&&d.tr[i];const c=t&&t[0]?'ok':d&&d.st!=='play'&&d.st!=='study'?'no':'';h+='<i class="'+c+'"></i>'}
   if(d&&d.tt)h+='<i class="'+(d.st==='done'?(d.tp>=2?'ok':'no'):'tk')+'" title="задание"></i>';
   return h;
 }
@@ -1504,7 +1520,7 @@ function drawTrapStats(T){
   const P=live.players.filter(p=>p.data);
   const rows=T.map((t,i)=>{let ok=0,miss=0,seek=0,tries=0,help=0;const missed=[],exs=[];
     P.forEach(p=>{const x=p.data.tr&&p.data.tr[i];if(!x)return;
-      if(x[0]){ok++;tries+=x[1];if(x[4])exs.push([p.name,x[4]])}else if(p.data.st!=='play'){miss++;missed.push(p.name)}else seek++;
+      if(x[0]){ok++;tries+=x[1];if(x[4])exs.push([p.name,x[4]])}else if(p.data.st!=='play'&&p.data.st!=='study'){miss++;missed.push(p.name)}else seek++;
       if(x[2]||x[3])help++});
     return {t,i,ok,miss,seek,tries,help,missed,exs,rate:ok+miss?ok/(ok+miss):null}});
   const judged=rows.filter(r=>r.rate!=null&&r.ok+r.miss>=2).sort((a,b)=>a.rate-b.rate);
@@ -1534,8 +1550,8 @@ function drawDrill(T){
   box.innerHTML='<div class="drill-h"><div><h3>'+esc(p.name)+'</h3><p class="meta"><span class="st '+s[0]+'">'+esc(s[1])+'</span>'+
     (d?' · уровень «'+esc(LV[d.l]||'')+'» · балл '+(d.f!=null?d.f+' из 10':'сейчас '+d.r)+' · подсказок «где искать»: '+d.h[0]+', опор: '+d.h[1]+(d.hl?' · нашёл настоящую ошибку ИИ':''):'')+'</p></div>'+
     '<div class="acts">'+(live.demo?'':'<button class="link" type="button" data-kick="'+esc(p.sid)+'">Убрать из урока</button>')+'<button class="ghost" type="button" data-close-drill>Закрыть</button></div></div>'+
-    (d?'<div class="cards">'+T.map((t,i)=>{const x=d.tr&&d.tr[i]||[0,0,0,0,''];const how=x[0]?'Поймано с '+x[1]+'-й попытки'+(x[2]?', с подсказкой':'')+(x[3]?', с опорой':''):d.st==='play'?(x[1]?'Нашёл место, объяснение пока неполное':'Ещё ищет'):'Пропущено';
-      return '<div class="card"><span class="tag">'+(i+1)+' · '+esc(TYPES[t.type]||'')+'</span> <span class="st '+(x[0]?'ok':d.st==='play'?'wait':'no')+'">'+esc(how)+'</span><p><s>'+esc(t.f)+'</s></p>'+(x[4]?'<q>'+esc(x[4])+'</q>':'')+'</div>'}).join('')+
+    (d?'<div class="cards">'+T.map((t,i)=>{const x=d.tr&&d.tr[i]||[0,0,0,0,''];const how=x[0]?'Поймано с '+x[1]+'-й попытки'+(x[2]?', с подсказкой':'')+(x[3]?', с опорой':''):d.st==='study'?'Изучает тему':d.st==='play'?(x[1]?'Нашёл место, объяснение пока неполное':'Ещё ищет'):'Пропущено';
+      return '<div class="card"><span class="tag">'+(i+1)+' · '+esc(TYPES[t.type]||'')+'</span> <span class="st '+(x[0]?'ok':d.st==='play'||d.st==='study'?'wait':'no')+'">'+esc(how)+'</span><p><s>'+esc(t.f)+'</s></p>'+(x[4]?'<q>'+esc(x[4])+'</q>':'')+'</div>'}).join('')+
       (d.ms&&d.ms.length?'<div class="card"><span class="tag">Ложные тревоги</span><ul>'+d.ms.map(m=>'<li>«'+esc(m)+'»</li>').join('')+'</ul></div>':'')+
       (d.tt?'<div class="card"><span class="tag">Задание на применение</span> <span class="st '+(d.st==='done'?(d.tp>=2?'ok':'no'):'wait')+'">'+(d.st==='done'?d.tp+' из 3':'решает')+'</span></div>':'')+'</div>':'<p class="empty">Ученик вошёл в урок, но ещё не начал.</p>');
 }
@@ -1666,8 +1682,9 @@ function genPrompt(subj,grade,topic,level,lang,goal,webContext){
   'Каждая ловушка — короткий фрагмент из 3–12 слов, который ДОСЛОВНО и ровно один раз встречается в тексте с ловушками. Кроме ловушек, ошибок в тексте быть не должно.\n'+
   '3) Для каждой ловушки: hint — наводящий вопрос; aid — опора для ученика, которому трудно: шаг рассуждения или ключевое понятие, сильнее подсказки, но без готового ответа.\n'+
   '4) terms — 2–4 опорных понятия или формулы темы, которые помогают, но прямо не называют ловушки. Формулы в terms, aid, task и answer пиши в LaTeX между знаками $…$ (в text, correct_text и fragment — только обычным текстом: без LaTeX, без знаков $ и обратной косой черты; единицы и греческие буквы пиши символами, например 4 Ом или 4 Ω, 12 В, R = U / I).\n'+
-  '5) task — задание повышенного уровня на применение знания в новой ситуации, с эталоном answer и опорой aid. task_hard — задание уровня «Вызов» на анализ или оценку (навыки высокого порядка), с эталоном answer и опорой aid.\n'+
-  'Ответь только JSON без пояснений: {"goal":"цель обучения","terms":["…"],"text":"текст с ловушками","correct_text":"правильный текст","traps":[{"fragment":"точная цитата из text","type":"fact|calc|logic|swap","why_wrong":"почему это ошибка, 1–2 предложения","correct":"как правильно, коротко","hint":"наводящий вопрос, без ответа","aid":"опора, без готового ответа"}],"task":{"question":"…","answer":"…","aid":"…"},"task_hard":{"question":"…","answer":"…","aid":"…"}}';
+  '5) study — материал для изучения ДО игры: summary — понятный и полностью верный конспект темы для ученика этого класса, 6–9 предложений, своими словами (не копируй text и correct_text), с одним примером; points — 3–5 главных фактов, правил или формул. В study пиши обычным текстом, формулы можно в $…$. В study не должно быть ни одной ошибки.\n'+
+  '6) task — задание повышенного уровня на применение знания в новой ситуации, с эталоном answer и опорой aid. task_hard — задание уровня «Вызов» на анализ или оценку (навыки высокого порядка), с эталоном answer и опорой aid.\n'+
+  'Ответь только JSON без пояснений: {"goal":"цель обучения","study":{"summary":"конспект","points":["…"]},"terms":["…"],"text":"текст с ловушками","correct_text":"правильный текст","traps":[{"fragment":"точная цитата из text","type":"fact|calc|logic|swap","why_wrong":"почему это ошибка, 1–2 предложения","correct":"как правильно, коротко","hint":"наводящий вопрос, без ответа","aid":"опора, без готового ответа"}],"task":{"question":"…","answer":"…","aid":"…"},"task_hard":{"question":"…","answer":"…","aid":"…"}}';
 }
 function topicPrompt(subj,grade,topic,webContext){
   return 'Ты строгий эксперт-методист. Проверь, существует ли на самом деле тема, которую ввёл пользователь, в предмете «'+subj+'».\n'+
@@ -1724,6 +1741,8 @@ function fromAI(o,subj,grade,topic,level,lang,goal){
     tbase:aiTask(o.task)||{q:'Объясни своими словами главную идею темы «'+topic+'» и приведи свой пример.',ans:'',aid:''},hard:aiTask(o.task_hard),
     traps:(Array.isArray(o.traps)?o.traps:[]).map(t=>({f:delatex(t.fragment).trim(),type:TYPES[t.type]?t.type:'fact',why:String(t.why_wrong||''),fix:String(t.correct||''),hint:String(t.hint||'Перечитай это место. Что здесь не сходится?'),aid:String(t.aid||t.hint||''),kw:[]}))});
   if(!r.traps.length)throw new Error('notraps');
+  const st=o.study&&typeof o.study==='object'?o.study:{};
+  r.study={summary:String(st.summary||'').trim(),points:(Array.isArray(st.points)?st.points:[]).map(String).slice(0,6),sources:[],videos:[]};
   /* Сколько ловушек ИИ заявил, но их не удалось найти в тексте: такие ошибки остались бы в тексте без засчитывания. */
   r.lost=Math.max(0,(Array.isArray(o.traps)?o.traps.length:0)-r.traps.length);
   return r;
@@ -1740,9 +1759,21 @@ async function tavilySearch(query){
     if(!r.ok){tavilyEnabled=false;return null}
     const d=await r.json();
     if(!d||d.error){return null}
+    tavilySearch.last=(d.results||[]).filter(x=>x&&/^https:\/\//.test(String(x.url||''))).slice(0,4).map(x=>({t:String(x.title||x.url).slice(0,140),u:String(x.url)}));
     const snippets=(d.results||[]).slice(0,4).map(x=>'- '+x.title+(x.content?': '+x.content.slice(0,200):''));
     return (d.answer?'Краткий ответ: '+d.answer+'\n':'')+snippets.join('\n');
   }catch(e){tavilyEnabled=false;return null}
+}
+/* Видео по теме с YouTube через тот же поиск Tavily (только домен youtube.com). */
+async function videoSearch(query){
+  try{
+    const r=await fetch(TWORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,max_results:8,include_domains:['youtube.com','youtu.be']})});
+    if(!r.ok)return [];
+    const d=await r.json(),out=[],seen=new Set();
+    (d.results||[]).forEach(x=>{const m=/(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/.exec(String(x&&x.url||''));
+      if(m&&!seen.has(m[1])&&out.length<3){seen.add(m[1]);out.push({id:m[1],t:String(x.title||'Видео на YouTube').slice(0,140)})}});
+    return out;
+  }catch(e){return []}
 }
 function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1813,7 +1844,8 @@ async function generate(ev){
   const subj=$('g-subj').value,grade=$('g-grade').value,topic=$('g-topic').value.trim(),level=$('g-level').value,lang=$('g-lang').value,goal=$('g-goal').value.trim();
   if(topic.length<2){const ex=(SUBJ_TOPICS[subj]||['Закон Ома','Клетка']).slice(0,2);$('g-note').textContent='Впиши тему урока, например «'+ex[0]+'» или «'+(ex[1]||'Клетка')+'».';$('g-topic').focus();return}
   $('g-btn').disabled=true;$('g-note').textContent='Ищу актуальные материалы по теме в интернете…';
-  let webContext=null;
+  let webContext=null;tavilySearch.last=[];
+  const vids=videoSearch(topic+' '+subj+' '+grade+' '+({ru:'объяснение урок',kk:'сабақ түсіндіру',en:'lesson explained'}[lang]||'урок'));
   try{webContext=await tavilySearch(subj+' '+topic+' '+grade+' Казахстан школьная программа')}catch(e){}
   try{
     $('g-note').textContent='Проверяю, существует ли такая тема…';
@@ -1839,8 +1871,9 @@ async function generate(ev){
     }
     if(best&&(!r||score(best)>score(r)))r=best;
     if(!r)throw last||new Error('no_round');
-    start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'. Код урока для учеников — над текстом.';
-    afterGenerate();
+    if(r.study&&r.study.summary){$('g-note').textContent='Подбираю видео по теме…';r.study.sources=tavilySearch.last||[];r.study.videos=await Promise.race([vids,new Promise(res=>setTimeout(()=>res([]),8000))])}
+    start(r);$('g-note').textContent='Готово: новый раунд «'+topic+'», '+grade+'. Сначала изучи тему, потом ищи ловушки.';
+    if(ev&&ev.stay)afterGenerate();
     if(!(ev&&ev.stay))$('txt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     if(e&&e.code==='unknown_topic')unknownTopic(topic,subj,e);
@@ -1861,7 +1894,7 @@ function setMode(){
   if($('lp-go')&&typeof lpMode==='function')lpMode();
 }
 function speak(){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(round.text);u.lang={ru:'ru-RU',kk:'kk-KZ',en:'en-US'}[round.lang||'ru'];speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phase==='study'&&round.study?plain(round.study.summary||''):round.text);u.lang={ru:'ru-RU',kk:'kk-KZ',en:'en-US'}[round.lang||'ru'];speechSynthesis.speak(u)}catch(e){}
 }
 function demo(d){return clone(Object.assign({source:'demo',lang:'ru',tbase:d.task},d))}
 const toTop=()=>$('levels').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -1934,8 +1967,7 @@ function updateTopics(){
 }
 $('g-subj').addEventListener('change',updateTopics);
 updateTopics();
-$('sr-full').addEventListener('click',()=>{const el=$('sheet-room');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})});
-$('sr-panel').addEventListener('click',()=>{setTab('live');$('lv-room').scrollIntoView({behavior:calm()?'auto':'smooth'})});
+$('sd-go').addEventListener('click',endStudy);
 $('lp-demo').addEventListener('change',e=>{const d=DEMO.find(x=>x.id===e.target.value);if(d)start(demo(d))});
 $('lp-subj').addEventListener('change',()=>{$('lp-topic').value='';lpTopics()});
 $('lp-go').addEventListener('click',lpGenerate);
