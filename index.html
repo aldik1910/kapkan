@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Капкан — ИИ, который ошибается специально</title>
 <meta name="description" content="Капкан — тренажёр критического мышления: ИИ объясняет школьную тему и прячет в объяснении ошибки, а ученик находит их и объясняет.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 72 72%22%3E%3Crect x=%222%22 y=%222%22 width=%2268%22 height=%2268%22 rx=%2216%22 fill=%22%231f2fa0%22/%3E%3Cpath d=%22M14 44 L22 30 L28 40 L36 24 L44 40 L50 30 L58 44%22 fill=%22none%22 stroke=%22%23ff6c64%22 stroke-width=%225%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2236%22 cy=%2252%22 r=%225%22 fill=%22%23ffe24a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -30,7 +31,7 @@
 --cover:light-dark(#1f2fa0,#121a55);--cover2:light-dark(#2a3cc0,#1b2570);
 --bg:light-dark(#ffffff,#0d1026);--paper:light-dark(#ffffff,#151933);--grid:light-dark(#dde6f6,#222a4e);
 --ink:light-dark(#141a33,#e8ebf8);--muted:light-dark(#555d7e,#a6acca);--line:light-dark(#e1e5f0,#2a3052);
---red:light-dark(#cf2e2a,#ff6c64);--hl:light-dark(#ffe24a,#6e5d00);--miss:light-dark(#1f2fa0,#93a5ff);--soft:light-dark(#f3f5fb,#121630)}
+--red:light-dark(#cf2e2a,#ff6c64);--btn:light-dark(#cf2e2a,#c42d28);--hl:light-dark(#ffe24a,#6e5d00);--miss:light-dark(#1f2fa0,#93a5ff);--soft:light-dark(#f3f5fb,#121630)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -43,7 +44,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;padding:8px 16px;border:2px solid transparent}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:var(--red);color:#fff;font-weight:700}
+.primary{background:var(--btn);color:#fff;font-weight:700}
 .primary:hover:not(:disabled){filter:brightness(1.08)}
 .ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .ghost:hover:not(:disabled){border-color:var(--ink)}
@@ -285,13 +286,13 @@ a.btn.ghost{color:var(--ink)}a.btn.ghost.light{color:#fff}
     <form class="gen" id="gen">
       <label for="g-subj">Предмет<select id="g-subj"><option>Физика</option><option>Математика</option><option>Биология</option><option>Химия</option><option>История Казахстана</option><option>Информатика</option><option>География</option></select></label>
       <label for="g-grade">Класс<select id="g-grade"><option>5 класс</option><option>6 класс</option><option>7 класс</option><option selected>8 класс</option><option>9 класс</option><option>10 класс</option><option>11 класс</option></select></label>
-      <label for="g-topic">Тема<input id="g-topic" list="topics" value="Закон Ома" autocomplete="off"></label>
+      <label for="g-topic">Тема<input id="g-topic" list="topics" autocomplete="off" placeholder="Например: Закон Ома"></label>
       <label for="g-level">Ловушки<select id="g-level"><option>Лёгкий</option><option selected>Средний</option><option>Хитрый</option></select></label>
       <label class="wide" for="g-goal">Цель обучения из КТП (необязательно)<input id="g-goal" autocomplete="off" placeholder="Код и формулировка из КТП"></label>
       <label for="g-lang">Язык<select id="g-lang"><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="en">English</option></select></label>
       <button class="primary" id="g-btn" type="submit">Сгенерировать с ИИ</button>
       <p class="note" id="g-note">Новые раунды на любую тему создаёт ИИ. Готовые раунды слева работают всегда.</p>
-      <datalist id="topics"><option>Закон Ома</option><option>Квадратные уравнения</option><option>Клетка</option><option>Казахское ханство</option><option>Химические реакции</option><option>Алгоритмы и циклы</option></datalist>
+      <datalist id="topics"></datalist>
     </form>
   </div>
 </header>
@@ -577,7 +578,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const fmt=x=>String(Math.round(x*10)/10).replace('.',',');
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Формулы: $...$ рисует KaTeX, без него показываем читаемый текст. */
-function plain(s){return String(s).replace(/\$([^$]+)\$/g,(m,f)=>f.replace(/\{,\}/g,',').replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\cdot/g,'·').replace(/\\to/g,'→').replace(/\{,\}/g,',').replace(/_\{([^{}]*)\}/g,'$1').replace(/_(\w)/g,'$1').replace(/[{}\\]/g,''))}
+function plain(s){return String(s).replace(/\$([^$]+)\$/g,(m,f)=>f.replace(/\{,\}/g,',').replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\s*\\cdot\s*/g,'·').replace(/\\to/g,'→').replace(/\{,\}/g,',').replace(/_\{([^{}]*)\}/g,'$1').replace(/_(\w)/g,'$1').replace(/[{}\\]/g,''))}
 function tex(s){return String(s).split(/\$([^$]+)\$/).map((p,i)=>{if(!(i%2))return esc(p);
   if(window.katex){try{return katex.renderToString(p,{throwOnError:false,strict:false})}catch(e){}}
   return esc(plain('$'+p+'$'))}).join('')}
@@ -901,7 +902,7 @@ async function extra(){
   if(tr.length<8||wy.length<8){o.textContent='Заполни оба поля: саму ловушку и объяснение, почему она неверна.';return}
   if(ai){
     o.textContent='ИИ проверяет твою ловушку…';$('b-extra').disabled=true;
-    try{const v=await ai.json(reversePrompt(tr,wy));o.textContent=(v&&v.ok?'Хорошая ловушка. ':'Пока не совсем ловушка. ')+String((v&&v.feedback)||'')}
+    try{const v=await ai.json(reversePrompt(tr,wy));const pre=v&&v.ok?'Хорошая ловушка.':'Пока не совсем ловушка.',fb=String((v&&v.feedback)||'').trim();o.textContent=fb.toLowerCase().startsWith(pre.slice(0,-1).toLowerCase())?fb:(pre+' '+fb).trim()}
     catch(e){o.textContent='ИИ не ответил. Обменяйся ловушкой с соседом по парте: пусть найдёт ошибку, а ты проверь.'}
     $('b-extra').disabled=false;
   }else o.textContent='Готово! Обменяйся ловушкой с соседом по парте: пусть найдёт ошибку и объяснит её, а ты проверь. Это взаимооценивание.';
@@ -944,8 +945,10 @@ function dec(c){try{c=String(c).trim();if(!/^KQ1\./.test(c))return null;let b=c.
     d:(Array.isArray(o.d)?o.d:[0,0,0]).slice(0,3).map(x=>+x||0),z:o.z&&typeof o.z==='object'?o.z:{},h:Array.isArray(o.h)?o.h.map(x=>+x||0):[0,0],x:o.x?1:0,ts:+o.ts||Date.now()}}catch(e){return null}}
 function makeCode(){
   if(!round||!round.result)return;
-  const n=$('st-name').value.trim();store(NKEY,n||null);
-  const c=enc(Object.assign({n:n||'Без имени'},round.result));store(MKEY,c);
+  const n=$('st-name').value.trim();
+  if(!n){toast('Впиши имя и первую букву фамилии, чтобы учитель понял, чей это результат');$('st-name').focus();return}
+  store(NKEY,n);
+  const c=enc(Object.assign({n},round.result));store(MKEY,c);
   const o=$('st-code');o.hidden=false;o.value=c;o.select();
   const cp=navigator.clipboard?Promise.race([navigator.clipboard.writeText(c).then(()=>true),new Promise(r=>setTimeout(()=>r(false),900))]).catch(()=>false):Promise.resolve(false);
   cp.then(ok=>toast(ok?'Код скопирован. Отправь его учителю':'Код выделен. Скопируй его и отправь учителю',ok));
@@ -1205,7 +1208,8 @@ function aiError(e){
 }
 async function generate(ev){
   ev.preventDefault();if(!ai||busy)return;
-  const subj=$('g-subj').value,grade=$('g-grade').value,topic=$('g-topic').value.trim()||'Закон Ома',level=$('g-level').value,lang=$('g-lang').value,goal=$('g-goal').value.trim();
+  const subj=$('g-subj').value,grade=$('g-grade').value,topic=$('g-topic').value.trim(),level=$('g-level').value,lang=$('g-lang').value,goal=$('g-goal').value.trim();
+  if(topic.length<2){const ex=(SUBJ_TOPICS[subj]||['Закон Ома','Клетка']).slice(0,2);$('g-note').textContent='Впиши тему урока, например «'+ex[0]+'» или «'+(ex[1]||'Клетка')+'».';$('g-topic').focus();return}
   $('g-btn').disabled=true;$('g-note').textContent='Ищу актуальные материалы по теме в интернете…';
   let webContext=null;
   try{webContext=await tavilySearch(subj+' '+topic+' '+grade+' Казахстан школьная программа')}catch(e){}
@@ -1237,7 +1241,7 @@ async function generate(ev){
     $('txt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     if(e&&e.code==='unknown_topic')unknownTopic(topic,subj,e);
-    else{$('g-note').textContent='Не получилось создать раунд. Попробуй ещё раз или другую тему.';if(e&&e.code)aiError(e)}
+    else{$('g-note').textContent=e&&e.code==='rate_limited'?'ИИ сейчас перегружен запросами. Подожди минуту и попробуй снова.':'Не получилось создать раунд. Попробуй ещё раз или другую тему.';if(e&&e.code)aiError(e)}
   }
   $('g-btn').disabled=!ai;
 }
@@ -1283,6 +1287,27 @@ $('t-csv').addEventListener('click',csv);
 $('t-clear').addEventListener('click',clearCls);
 $('b-tour').addEventListener('click',tour);
 $('b-teach').addEventListener('click',()=>$('teacher').scrollIntoView({behavior:calm()?'auto':'smooth'}));
+/* Темы по предметам для подсказок в поле «Тема» */
+const SUBJ_TOPICS={
+  'Физика':['Закон Ома','Сила тока и напряжение','Законы Ньютона','Давление','Архимедова сила','Механическая работа и мощность','Скорость и ускорение','Теплопередача','Отражение и преломление света','Магнитное поле'],
+  'Математика':['Квадратные уравнения','Проценты','Дроби','Теорема Пифагора','Линейная функция','Арифметическая прогрессия','Степени и корни','Площади фигур','Вероятность','Системы уравнений'],
+  'Биология':['Клетка','Фотосинтез','Дыхание','Кровеносная система','Нервная система','Иммунитет','Наследственность','Эволюция','Экосистемы','Пищеварение'],
+  'Химия':['Химические реакции','Периодическая система','Валентность','Кислоты и основания','Соли','Окислительно-восстановительные реакции','Количество вещества и моль','Строение атома','Химическая связь','Растворы'],
+  'История Казахстана':['Казахское ханство','Великий Шёлковый путь','Саки, усуни и канглы','Тюркский каганат','Золотая Орда','Казахские жузы','Джунгарское нашествие','Движение Алаш','Декабрьские события 1986 года','Независимость Казахстана'],
+  'Информатика':['Алгоритмы и циклы','Условный оператор','Массивы','Двоичная система счисления','Переменные и типы данных','Функции','Сортировка','Базы данных','Компьютерные сети','Кодирование информации'],
+  'География':['Климатические пояса','Рельеф Казахстана','Реки и озёра Казахстана','Природные зоны','Атмосфера','Гидросфера','Литосфера и землетрясения','Население мира','Мировой океан','Полезные ископаемые Казахстана']
+};
+function updateTopics(){
+  const subj=$('g-subj').value;
+  const dl=$('topics');
+  dl.innerHTML='';
+  (SUBJ_TOPICS[subj]||[]).forEach(t=>{const o=document.createElement('option');o.value=t;dl.appendChild(o)});
+  const inp=$('g-topic');
+  inp.value='';
+  inp.placeholder='Например: '+(SUBJ_TOPICS[subj]||['тема урока'])[0];
+}
+$('g-subj').addEventListener('change',updateTopics);
+updateTopics();
 $('b-theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';store(TKEY,t);setTheme(t);redraw()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!read(TKEY)){setTheme('');redraw()}});
 /* Библиотеки грузятся с CDN отложенно: когда они готовы, перерисовываем графики, формулы и таблицу. */
@@ -1296,8 +1321,9 @@ start(demo(DEMO[0]));
 if(!ai)autoConnect();
 
 /* ---------- Страницы: тренажёр и «Почему Капкан» ---------- */
+let curView=null;
 function route(){
-  const about=location.hash==='#about';
+  const about=location.hash==='#about';if(curView===about)return;curView=about;
   $('v-app').hidden=about;$('v-about').hidden=!about;
   document.title=about?'Почему Капкан — преимущества тренажёра':'Капкан — ИИ, который ошибается специально';
   window.scrollTo(0,0);
